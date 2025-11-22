@@ -1,0 +1,229 @@
+#include "update.h" 
+#include "game_state.h"   
+    
+void update_game() {
+    // Inicia somente se estivermos no estado JOGANDO
+    if (estado_do_jogo == STATE_PLAYING) {
+        ALLEGRO_KEYBOARD_STATE key_state;
+        al_get_keyboard_state (&key_state);
+
+        // --- Logica Agachar ---
+        if (al_key_down (&key_state, ALLEGRO_KEY_DOWN) && is_on_ground) {
+            is_crouching = true;
+        } else {
+            is_crouching = false;
+         }
+
+        // --- Logica de Movimento e Pulo ---
+        if (!is_crouching) {
+            bool key_left = al_key_down (&key_state, ALLEGRO_KEY_LEFT);
+            bool key_right = al_key_down (&key_state, ALLEGRO_KEY_RIGHT);
+
+            // --- Define Estado (Correndo ou Parado) ---
+            if (is_on_ground && (key_left || key_right)) {
+                is_running = true;
+            } 
+            else if (is_on_ground) {
+                is_running = false;
+            } 
+            
+            // Movimento Horizontal
+            if (key_left) {
+                player_x -= SPRINT_SPEED;
+                face_direita = false;
+            }
+            else if (key_right) {
+                player_x += SPRINT_SPEED;
+                face_direita = true;
+            } 
+            // (Removi o else { is_running = false } daqui pois era redundante)
+
+            // Definindo Pulo
+            if (((al_key_down (&key_state, ALLEGRO_KEY_UP)) || 
+                (al_key_down (&key_state, ALLEGRO_KEY_SPACE))) && is_on_ground) {
+                
+                player_vy = JUMP;
+                is_on_ground = false;
+                is_running = false; // Para a corrida se pular
+
+                current_jump_frame = 0;         
+                frame_delay_counter = 0;        
+            } 
+        } else {
+            // Se esta agachado, nao corre
+            is_running = false;
+        }
+
+        // --- LOGICA DE ANIMACAO ---
+        frame_delay_counter++; 
+        if (frame_delay_counter >= ANIMATION_SPEED) {
+            frame_delay_counter = 0;
+            
+            if (!is_on_ground) {
+                current_jump_frame++;
+                if (current_jump_frame >= JUMP_FRAMES) {
+                    current_jump_frame = JUMP_FRAMES - 1;
+                }
+            }
+            else if (is_running) {
+                current_run_frame++;
+                if (current_run_frame >= RUN_FRAMES) {
+                    current_run_frame = 0;
+                }
+            }  
+        }
+
+        if (is_on_ground) {
+            current_jump_frame = 0;
+        }
+        if (!is_running) {
+            current_run_frame = 0;
+        }
+
+        // --- Logica da gravidade ---
+        player_vy += GRAVIDADE;
+        player_y += player_vy;
+
+        // --- Colisao com o chao ---
+        int altura_atual_jogador;
+        if (is_crouching) {
+            altura_atual_jogador = al_get_bitmap_height (player_crouch_image);
+        } 
+        else if (!is_on_ground) {
+            altura_atual_jogador = al_get_bitmap_height (player_jumping_frames[current_jump_frame]);
+        }
+        else if (is_running) {
+            altura_atual_jogador = al_get_bitmap_height (player_running_frames[current_run_frame]);
+        } else {
+            altura_atual_jogador = al_get_bitmap_height (player_image);
+        }
+            
+        float chao_y = SCREEN_H - altura_atual_jogador;
+        if (player_y >= chao_y) {
+            player_y = chao_y;
+            player_vy = 0;          
+            is_on_ground = true;    
+        }
+
+        // --- Limiter laterais ---
+        int largura_player_atual;
+        if (is_crouching) {
+            largura_player_atual = al_get_bitmap_width (player_crouch_image);
+        } 
+        else if (!is_on_ground) {
+            largura_player_atual = al_get_bitmap_width (player_jumping_frames[current_jump_frame]);
+        }
+        else if (is_running) {
+            largura_player_atual = al_get_bitmap_width (player_running_frames[current_run_frame]);
+        } else {
+            largura_player_atual = al_get_bitmap_width (player_image);
+        }
+
+        // --- ATUALIZA LIMITES DO JOGADOR NO MUNDO ---
+        int largura_mundo = al_get_bitmap_width (fundo_atual);
+
+        // Impede sair pela esquerda
+        if (player_x < 0) {
+            player_x = 0;
+        }
+        // Impede sair pela direita
+        if (player_x > tamanho_nivel - largura_player_atual) {
+            player_x = tamanho_nivel - largura_player_atual;
+        }
+
+        // --- LOGICA CAMERA ---
+        camera_x = player_x - (SCREEN_W / 2);
+
+        if (camera_x < 0) {
+            camera_x = 0;
+        }
+        if (camera_x > tamanho_nivel - SCREEN_W) {
+            camera_x = tamanho_nivel - SCREEN_W;
+        }
+
+        // --- ATUALIZANDO TIMER DE INVENCIBILIDADE ---
+        if (invicibility_timer > 0) { // (Corrigido: era == 0)
+            invicibility_timer--;
+        }
+
+        // --- DETECCAO DE COLISAO CONTRA INIMIGO---
+        // Verifica colisao com objetos do nivel atual
+        if (nivel_atual == 1) {    
+            float p_x1 = player_x;
+            float p_y1 = player_y;
+            float p_x2 = player_x + largura_player_atual;
+            float p_y2 = player_y + altura_atual_jogador;
+
+            // Lista inimigos
+            for (int i = 0; i < MAX_INIMIGOS; i++) {
+                if (lista_inimigos[i].ativo) {
+
+                    // --- MOVIMENTO INIMIGO ---
+                    lista_inimigos[i].x += lista_inimigos[i].vel_x;
+
+                    int largura_ini = al_get_bitmap_width(fantasma_frames[0]);
+
+                    // Bateu no limite esquerdo
+                    if (lista_inimigos[i].x <= lista_inimigos[i].min_x) {
+                        lista_inimigos[i].x = lista_inimigos[i].min_x; // Força posição válida
+                        lista_inimigos[i].vel_x = fabs(lista_inimigos[i].vel_x); // Força velocidade positiva (direita)
+                        lista_inimigos[i].direcao = 1;
+                    }
+                    // Bateu no limite direito
+                    else if (lista_inimigos[i].x >= lista_inimigos[i].max_x - largura_ini) {
+                        lista_inimigos[i].x = lista_inimigos[i].max_x - largura_ini; // Força posição válida
+                        lista_inimigos[i].vel_x = -fabs(lista_inimigos[i].vel_x); // Força velocidade negativa (esquerda)
+                        lista_inimigos[i].direcao = -1;
+                    }
+
+                    // --- ANIMACAO DO INIMIGO ---
+                    lista_inimigos[i].anim_timer++;
+                    if (lista_inimigos[i].anim_timer >= 10) {
+                        lista_inimigos[i].anim_timer = 0;
+                        lista_inimigos[i].anim_frame++;
+
+                        if (lista_inimigos[i].anim_frame >= FANTASMA_FRAMES) {
+                            lista_inimigos[i].anim_frame = 0;
+                        }
+                    }
+                    // Atualiza imagem
+                    lista_inimigos[i].imagem = fantasma_frames[lista_inimigos[i].anim_frame];
+
+                    /*
+                    lista_inimigos[i].anim_timer++;
+                    if (lista_inimigos[i].anim_frame >= FANTASMA_FRAMES) {
+                        lista_inimigos[i].anim_frame = 0;
+                    }
+                    lista_inimigos[i].imagem = fantasma_frames[lista_inimigos[i].anim_frame];
+
+                    if (lista_inimigos[i].anim_timer >= 10) {
+                        lista_inimigos[i].anim_timer = 0;
+                        lista_inimigos[i].anim_frame++;
+                    }
+                    */
+
+                    // --- COLISAO (JOGADOR X INIMIGO) ---
+                    const int PAD_X = 90;
+                    const int PAD_Y = 0;
+
+                    float e_x1 = lista_inimigos[i].x + PAD_X;
+                    float e_y1 = lista_inimigos[i].y + PAD_Y;
+                    float e_x2 = (lista_inimigos[i].x + al_get_bitmap_width (lista_inimigos[i].imagem)) - PAD_X;
+                    float e_y2 = lista_inimigos[i].y + al_get_bitmap_height (lista_inimigos[i].imagem);
+
+                    bool colidiu = (p_x1 < e_x2 && p_x2 > e_x1 && p_y1 < e_y2 && p_y2 > e_y1);
+
+                    // Acao quando colide
+                    if (colidiu && invicibility_timer == 0) {
+                        player_hp -= 1;    
+                        invicibility_timer = INVINCIBILITY_DURATION;   
+
+                        if (player_hp <= 0) {
+                            estado_do_jogo = STATE_GAME_OVER;
+                        }
+                    }  
+                }
+            }         
+        }
+    }
+}

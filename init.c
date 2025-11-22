@@ -1,0 +1,283 @@
+#include "game_state.h"
+
+// Funcao para incializar o Allegro e seus addons
+bool init_allegro_systems() {
+    if (!al_init()) {
+        fprintf (stderr, "Falha ao inicializar o Allegro!\n");
+        return false;
+    }
+    if (!al_init_image_addon()) {
+        fprintf (stderr, "Falha ao inicializar addon de imagem!\n");
+        return false;
+    }
+    if (!al_init_primitives_addon()) {
+        fprintf (stderr, "Falha ao inicialiar addon de primitivas!\n");
+        return false;
+    }
+    al_init_font_addon();
+    if (!al_init_ttf_addon()) {
+        fprintf (stderr, "Falha ao inicialiar addon de ttf!\n");
+        return false;
+    }
+    if (!al_install_keyboard()) {
+        fprintf (stderr, "Falha ao incializar o teclado!\n");
+        return false;
+    }
+    if (!al_install_mouse()) {
+        fprintf (stderr, "Falha ao inicializar o mouse!\n");
+        return false;
+    }
+
+    timer = al_create_timer (1.0/FPS);
+    if (!timer) {
+        fprintf (stderr, "Falha ao criar o timer!\n");
+        return false;
+    }
+
+    // Centraliza janela no monitor
+    ALLEGRO_MONITOR_INFO info;
+    if (al_get_monitor_info (0, &info)) {
+        int larg_monitor = info.x2 - info.x1;
+        int alt_monitor = info.y2 - info.y1;
+
+        // Define posicao X e Y da janela antes de criar
+        al_set_new_window_position (
+            (larg_monitor - SCREEN_W) / 2,
+            (alt_monitor - SCREEN_H) / 2
+        );
+    }
+
+    janela = al_create_display (SCREEN_W, SCREEN_H);
+    if (!janela) {
+        fprintf (stderr, "Falha ao criar a janela!\n");
+        al_destroy_timer (timer);
+        return false;
+    }
+ 
+    fila_eventos = al_create_event_queue();
+    if (!fila_eventos) {
+        fprintf (stderr, "Falha ao criar a fila de eventos!\n");
+        al_destroy_display (janela);
+        al_destroy_timer (timer);
+        return false;
+    }
+
+    al_register_event_source (fila_eventos, al_get_display_event_source (janela));
+    al_register_event_source (fila_eventos, al_get_keyboard_event_source());
+    al_register_event_source (fila_eventos, al_get_timer_event_source (timer));
+    al_register_event_source (fila_eventos, al_get_mouse_event_source());
+    
+    return true;
+}
+
+// Funcao para carregar todas as imagens e fontes
+bool load_all_assets() {
+    // --- CARREGA IMAGEM DO CAVALEIRO ---
+    player_image = al_load_bitmap ("imagens/cavaleiro/knight.png");
+    if (!player_image) {
+        fprintf (stderr, "Falha ao carregar imagem 'knight.png'!\n");
+        return false;
+    }
+    al_convert_mask_to_alpha (player_image, al_map_rgb (0, 0, 0));
+
+    // --- CARREGA IMAGEM CAVALEIRO AGACHANDO ---
+    player_crouch_image = al_load_bitmap ("imagens/cavaleiro/knight_agachando.png");
+    if (!player_crouch_image) {
+        fprintf (stderr, "Falha ao carregar imagem 'knight_agachando.png'!\n");
+        return false;
+    }
+    al_convert_mask_to_alpha (player_crouch_image, al_map_rgb (0, 0, 0));
+    
+    // --- CARREGA IMAGEM CAVALEIRO CORRENDO (ANIMACAO) ---
+    char nome_arquivo[100];
+    for (int i = 0; i < RUN_FRAMES; i++) {
+        sprintf (nome_arquivo, "imagens/cavaleiro/knight_correndo%d.png", i + 1);
+        
+        player_running_frames[i] = al_load_bitmap (nome_arquivo);
+        if (!player_running_frames[i]) { 
+            fprintf (stderr, "Falha ao carregar %s\n", nome_arquivo); 
+            return false; 
+        }
+        al_convert_mask_to_alpha (player_running_frames[i], al_map_rgb (0, 0, 0));
+    }
+    
+    // --- CARREGA IMAGEM CAVALEIRO PULANDO (ANIMACAO) ---
+    for (int i = 0; i < JUMP_FRAMES; i++) {
+        sprintf (nome_arquivo, "imagens/cavaleiro/knight_pulando%d.png", i + 1);
+        
+        player_jumping_frames[i] = al_load_bitmap (nome_arquivo);
+        if (!player_jumping_frames[i]) { 
+            fprintf (stderr, "Falha ao carregar %s\n", nome_arquivo); 
+            return false; 
+        } 
+        al_convert_mask_to_alpha (player_jumping_frames[i], al_map_rgb (0, 0, 0));
+    }
+    
+    // --- CARREGA IMAGEM NPC DORMINDO ---
+    npc_dormindo_image = al_load_bitmap ("imagens/pecho/pecho_dormindo.png");
+    if (!npc_dormindo_image) {
+        fprintf (stderr, "Falha ao carregar imagem 'pecho_dormindo.png'!\n");
+        return false;
+    }
+    al_convert_mask_to_alpha (npc_dormindo_image, al_map_rgb (0, 0,0));
+
+    // --- CARREGA IMAGEM DO NPC ---
+    npc_image = al_load_bitmap ("imagens/pecho/pecho_acordado.png");
+    if (!npc_image) {
+        fprintf (stderr, "Falha ao carregar imagem 'pecho_acordado.png'!\n");
+        return false;
+    }
+    al_convert_mask_to_alpha (npc_image, al_map_rgb (0, 0, 0));
+
+    // --- POSICIONA NPC NO CHÃO ---
+    npc_x = 1.0;
+    npc_y = SCREEN_H - al_get_bitmap_height (npc_image);
+
+    // --- CARREGA IMAGEM DO FANTASMA ---
+    char nome_arq_fant[100];
+    for (int i = 0; i <  FANTASMA_FRAMES; i++) {
+        sprintf (nome_arq_fant, "imagens/inimigos/fantasma/fantasma_andando%d.png", i);
+
+        fantasma_frames[i] = al_load_bitmap (nome_arq_fant);
+        if (!fantasma_frames[i]) {
+            fprintf (stderr, "Falha ao carregar %s\n", nome_arq_fant);
+            return false;
+        }
+        al_convert_mask_to_alpha (fantasma_frames[i], al_map_rgb (0, 0, 0));
+    }
+
+    // --- CARREGA IMAGEM DE FUNDO ---
+    fundo_imagem = al_load_bitmap ("imagens/fundos/interior-castelo-escuro.png");
+    if (!fundo_imagem) {
+        fprintf (stderr, "Falha ao carregar imagem 'interior-castelo-fundo.png'!\n");
+        al_destroy_bitmap (player_image);
+        al_destroy_display (janela);
+        al_destroy_timer (timer);
+        return false;
+    }
+
+    // --- CARREGA IMAGEM DE FUNDO DO MENU ---
+    menu_fundo_imagem = al_load_bitmap ("imagens/fundos_menu/cascata.jpg");
+    if (!menu_fundo_imagem) {
+        fprintf (stderr, "Falha ao carregar 'cascata.jpg'!\n");
+        return false;
+    }
+
+    // --- CARREGA IMAGEM PORTA (CENA 1) ---
+    porta_imagem = al_load_bitmap ("imagens/porta.png");
+    if (!porta_imagem) {
+        fprintf (stderr, "Falha ao carregar 'porta.png'!\n");
+        return false;
+    }
+
+    // --- DEFINE FONTE MENU ---
+    font = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32, 0);
+    if (!font) {
+        fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
+        return false;
+    }
+
+    // --- DEFINE FONTE DIALOGO ---
+    font_dialogo = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14, 0);
+    if (!font_dialogo) {
+        fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
+        return false;
+    }
+    
+    return true; // Deu tudo certo
+}
+
+// Função para criar inimigos
+void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x, ALLEGRO_BITMAP *img) {
+    for (int i = 0; i < MAX_INIMIGOS; i++) {
+        if (!lista_inimigos[i].ativo) {
+            lista_inimigos[i].x = x;
+            lista_inimigos[i].y = y;
+            lista_inimigos[i].vel_x = velocidade;
+
+            // Inicialia animacao
+            lista_inimigos[i].anim_frame = 0;
+            lista_inimigos[i].anim_timer = 0;
+
+            lista_inimigos[i].imagem = img;
+
+            lista_inimigos[i].min_x = min_x;
+            lista_inimigos[i].max_x = max_x;
+
+            lista_inimigos[i].imagem = img;
+            lista_inimigos[i].ativo = true;
+            lista_inimigos[i].direcao = (velocidade > 0) ? 1 : -1;
+
+            lista_inimigos[i].y = y - al_get_bitmap_height (img);
+            return;
+        }
+    }
+}
+
+// Função para definir posições iniciais
+void init_game_positions() {  
+    // --- CONFIGURACAO NIVEL 1 ---
+    tamanho_nivel = 4000;
+
+    // --- POSICAO JOGADOR ---
+    player_x = 100;
+
+    // --- POSICAO NPC (PECHO) ---
+    npc_x = 200;
+    npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
+    
+    // --- POSICAO PORTA ---
+    int largura_porta = al_get_bitmap_width (porta_imagem);
+    porta_x = tamanho_nivel - largura_porta - 50;
+    porta_y = SCREEN_H - al_get_bitmap_height (porta_imagem);
+
+    // --- CRIA INIMIGOS ---
+    criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
+    criar_inimigo (2500, SCREEN_H, -2.0, 2500, tamanho_nivel, fantasma_frames[0]);
+    //criar_inimigo (2500, SCREEN_H, 3.0, fantasma_image);
+
+    // Define fundo inicial
+    fundo_atual = fundo_imagem;
+}
+
+// Função para limpar toda a memória
+void shutdown_game() {
+    al_destroy_bitmap (player_image);
+    al_destroy_bitmap (player_crouch_image);
+    
+    for (int i = 0; i < RUN_FRAMES; i++) {
+        al_destroy_bitmap (player_running_frames[i]);
+    }
+    for (int i = 0; i < JUMP_FRAMES; i++) {
+        al_destroy_bitmap (player_jumping_frames[i]);
+    }
+    
+    al_destroy_bitmap (npc_image);
+    al_destroy_bitmap (npc_dormindo_image);
+    
+    al_destroy_bitmap (fantasma_image);
+    for (int i = 0; i < FANTASMA_FRAMES; i++) {
+        al_destroy_bitmap (fantasma_frames[i]);
+    }
+
+    al_destroy_bitmap (fundo_imagem);
+    al_destroy_bitmap (fundo_nivel_2);
+    al_destroy_bitmap (porta_imagem);
+    al_destroy_bitmap (menu_fundo_imagem);
+    
+    al_destroy_font (font);
+    al_destroy_font (font_dialogo);
+    
+    al_shutdown_image_addon();
+    al_shutdown_primitives_addon();
+    al_shutdown_font_addon(); 
+    al_shutdown_ttf_addon();
+    
+    al_destroy_timer (timer);
+    al_destroy_display (janela);
+    al_destroy_event_queue (fila_eventos);
+    
+    al_uninstall_mouse();
+    al_uninstall_keyboard();
+    al_uninstall_system();
+}

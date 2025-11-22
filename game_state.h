@@ -1,0 +1,103 @@
+#ifndef GAME_STATE_H
+#define GAME_STATE_H
+
+#include <stdio.h>
+#include <math.h>
+
+#include <allegro5/allegro.h>
+#include <allegro5/allegro_primitives.h>
+#include <allegro5/allegro_image.h>
+#include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
+
+// --- Constantes Globais ---
+#define FPS 30.0
+#define INTERACT_RANG 100.0
+#define SCREEN_W 810
+#define SCREEN_H 304
+#define GRAVIDADE 1.0
+#define JUMP -15.0
+#define WALK_SPEED 4.0
+#define SPRINT_SPEED 7.0
+#define RUN_FRAMES 12
+#define ANIMATION_SPEED 5
+#define JUMP_FRAMES 3
+#define PLAYER_MAX_HP 10
+#define INVINCIBILITY_DURATION 30
+#define MAX_INIMIGOS 50
+#define FANTASMA_FRAMES 6
+
+// --- Constantes Menu ---
+#define BOTAO_JOGAR_Y1 100
+#define BOTAO_SAIR_Y1 160
+#define BOTAO_LARGURA 200
+#define BOTAO_ALTURA 50
+
+#define BOTAO_X1 ((SCREEN_W / 2) - (BOTAO_LARGURA / 2))
+#define BOTAO_X2 ((SCREEN_W / 2) + (BOTAO_LARGURA / 2))
+#define BOTAO_JOGAR_Y2 (BOTAO_JOGAR_Y1 + BOTAO_ALTURA)
+#define BOTAO_SAIR_Y2 (BOTAO_SAIR_Y1 + BOTAO_ALTURA)
+
+// --- Estados de Jogo ---
+enum GAME_STATE {
+    STATE_MENU,
+    STATE_PLAYING,
+    STATE_TALKING,
+    STATE_GAME_OVER
+};
+
+typedef struct {
+    float x, y;
+    float vel_x;
+    int tipo;
+    int direcao;
+    bool ativo;
+    ALLEGRO_BITMAP *imagem;
+    
+    // --- PATRRLHA INIMIGOS ---
+    float min_x;
+    float max_x;
+
+    // --- ANIMACAO INIMIGO ---
+    int anim_frame;
+    int anim_timer;
+} Inimigo;
+
+extern int estado_do_jogo;
+extern int nivel_atual;
+extern int tamanho_nivel;       // Largura total do mundo
+
+// --- Ponteiro Globais Allegro ---
+extern ALLEGRO_DISPLAY *janela;
+extern ALLEGRO_EVENT_QUEUE *fila_eventos;
+extern ALLEGRO_TIMER *timer;
+extern ALLEGRO_FONT *font;
+extern ALLEGRO_FONT *font_dialogo;
+
+// --- Declaração Global dos Bitmap ---
+extern ALLEGRO_BITMAP *player_image;
+extern ALLEGRO_BITMAP *player_crouch_image;
+extern ALLEGRO_BITMAP *player_running_frames[RUN_FRAMES];
+extern ALLEGRO_BITMAP *player_jumping_frames[JUMP_FRAMES];
+extern ALLEGRO_BITMAP *npc_image;
+extern ALLEGRO_BITMAP *npc_dormindo_image;
+extern ALLEGRO_BITMAP *fantasma_image;
+extern ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
+extern ALLEGRO_BITMAP *fundo_imagem;
+extern ALLEGRO_BITMAP *fundo_nivel_2;
+extern ALLEGRO_BITMAP *fundo_atual;
+extern ALLEGRO_BITMAP *porta_imagem;
+extern ALLEGRO_BITMAP *menu_fundo_imagem;
+
+// --- Variaveis Globais do Jogo ---
+extern const char *dialogo_atual;
+extern int mouse_x, mouse_y, botao_selecionado;
+extern float player_x, player_y, player_vy;
+extern float npc_x, npc_y, fantasma_x, fantasma_y, porta_x, porta_y;
+extern int player_hp, invicibility_timer;
+extern float camera_x;
+extern bool is_on_ground, face_direita, is_crouching, is_running;
+extern int current_run_frame, current_jump_frame, frame_delay_counter;
+extern Inimigo lista_inimigos[MAX_INIMIGOS];
+
+#endif

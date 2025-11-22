@@ -1,0 +1,158 @@
+#include "draw.h"
+#include "game_state.h"
+
+void draw_game() {
+    al_clear_to_color (al_map_rgb (0, 0, 0));
+
+    switch (estado_do_jogo) {
+        case STATE_MENU:
+            // Desenha fundo menu
+            al_draw_bitmap (menu_fundo_imagem, 0, 0, 0);
+
+            // Definição cores dos botoes
+            ALLEGRO_COLOR cor_jogar = al_map_rgb (100, 100, 100);
+            ALLEGRO_COLOR cor_sair = al_map_rgb (100, 100, 100);
+            ALLEGRO_COLOR cor_texto = al_map_rgb (255, 255, 255);
+
+            if (botao_selecionado == 1) {
+                cor_jogar = al_map_rgb (150, 150, 200);
+            } else if (botao_selecionado == 2) {
+                cor_sair = al_map_rgb (200, 150, 150);
+            }
+
+            // Desenha retangulos botoes
+            al_draw_filled_rectangle (BOTAO_X1, BOTAO_JOGAR_Y1, BOTAO_X2, BOTAO_JOGAR_Y2, cor_jogar);
+            al_draw_filled_rectangle (BOTAO_X1, BOTAO_SAIR_Y1, BOTAO_X2, BOTAO_SAIR_Y2, cor_sair);
+
+            // Desenha texto por cima
+            al_draw_text(font, cor_texto, SCREEN_W / 2, BOTAO_JOGAR_Y1 + 10, ALLEGRO_ALIGN_CENTER, "Jogar");
+            al_draw_text(font, cor_texto, SCREEN_W / 2, BOTAO_SAIR_Y1 + 10, ALLEGRO_ALIGN_CENTER, "Sair");
+               
+            break;
+                
+        case STATE_PLAYING: {        
+            // --- DESENHA O FUNDO (REPETICAO DA IMAGEM) ---
+            int largura_bg = al_get_bitmap_width (fundo_atual);
+            
+            float bg_x = -(int) camera_x % largura_bg;
+
+            while (bg_x < SCREEN_W) {
+                al_draw_bitmap (fundo_atual, bg_x, 0, 0);
+                bg_x += largura_bg;
+            }
+                    
+            // --- DEFINE A FLAG DE ESPELHAMENTO ---
+            int flags = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
+
+            if (nivel_atual == 1) {
+                al_draw_bitmap (npc_dormindo_image, npc_x - camera_x, npc_y, 0);
+            }
+
+            // ---DESENHA INIMIGOS ---
+            for (int i = 0; i < MAX_INIMIGOS; i++) {
+                if (lista_inimigos[i].ativo) {
+                    int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
+
+                    al_draw_bitmap (
+                        lista_inimigos[i].imagem,
+                        lista_inimigos[i].x - camera_x,
+                        lista_inimigos[i].y,
+                        flags
+                    );
+                }
+            }
+
+            // --- PISCAR QUANDO ESTÁ INVENCIVEL (APÓS TOMAR DANO) ---
+            bool draw_player = true;
+            if (invicibility_timer > 0) {
+                // Pisca a cada 6 ticks
+                if ((invicibility_timer / 6) % 2 == 0) {
+                    draw_player = false;
+                }
+            }
+
+            // --- ESCOLHE QUAL IMAGEM DESENHAR ---
+            if (draw_player) {      //Desenha apenas quando parar de piscar
+                float player_screen_x =  player_x - camera_x;      //Posicao na tela
+                if (is_crouching) {
+                    al_draw_bitmap (player_crouch_image, player_screen_x, player_y, flags);
+                } 
+                else if (!is_on_ground) {
+                    al_draw_bitmap (player_jumping_frames[current_jump_frame], player_screen_x, player_y, flags);
+                }
+                else if (is_running) {
+                    al_draw_bitmap (player_running_frames[current_run_frame], player_screen_x, player_y, flags);
+                } else {
+                    al_draw_bitmap (player_image, player_screen_x, player_y, flags);
+                }
+            }
+
+            // --- DESENHA BARRA DE VIDA (HUD) ---
+            al_draw_filled_rectangle (10, 10, 110, 30, al_map_rgb (100, 0, 0));
+            al_draw_filled_rectangle (10, 10, 10 + (player_hp * 10), 30, al_map_rgb (0 ,255, 0));
+
+            break;
+        }
+
+        // --- ESTADO DE FALA NPC ---
+        case STATE_TALKING: {
+            // Desenha o jogo normalmente ("pausar" tela)
+            al_draw_bitmap (fundo_imagem, -camera_x, 0, 0);
+            al_draw_bitmap (npc_image, npc_x - camera_x, npc_y - 60, 0);
+            
+            int flags1 = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
+            
+            // Desenha personagem deslocado
+            float player_screen_x = player_x - camera_x;
+           
+            if (is_crouching) {
+                al_draw_bitmap (player_crouch_image, player_screen_x, player_y, flags1);
+            } 
+            else if (!is_on_ground) {
+                al_draw_bitmap (player_jumping_frames[current_jump_frame], player_screen_x, player_y, flags1);
+            }
+            else if (is_running) {
+                al_draw_bitmap (player_running_frames[current_run_frame], player_screen_x, player_y, flags1);
+            } else {
+                al_draw_bitmap (player_image, player_screen_x, player_y, flags1);
+            } 
+
+            if (is_crouching) {
+                al_draw_bitmap (player_crouch_image, player_x, player_y, flags1);
+            } else {
+                al_draw_bitmap (player_image, player_x, player_y, flags1);
+            }
+                    
+            // Desenha caixa de dialogo
+            al_draw_filled_rectangle (10, 10, 110, 30, al_map_rgb (100, 0, 0));
+            al_draw_filled_rectangle (10, 10, 10 + (player_hp * 10), 30, al_map_rgb (0, 255, 0));    
+
+            ALLEGRO_COLOR cor_caixa = al_map_rgba (0, 0, 0, 150);
+            
+            al_draw_filled_rectangle (10, 10, SCREEN_W - 10, 100, cor_caixa);
+            
+            // Desenha texto do dialogo
+            al_draw_text (font_dialogo, al_map_rgb (255, 255, 255),
+                        SCREEN_W / 2, 30, ALLEGRO_ALIGN_CENTER, dialogo_atual);
+            
+            al_draw_text (font_dialogo, al_map_rgb (200, 200, 200),
+                        SCREEN_W / 2, 60, 
+                        ALLEGRO_ALIGN_CENTER, "(Pressione 'E' para fechar)");
+            break;
+        }
+
+        case STATE_GAME_OVER:
+            al_draw_bitmap (menu_fundo_imagem, 0, 0, 0);        // MUDAR ESSA IMAGEM
+
+            al_draw_text (font, al_map_rgb (255, 0, 0),
+                        SCREEN_W / 2, SCREEN_H / 2 - 40,
+                        ALLEGRO_ALIGN_CENTER, "GAME OVER");
+            al_draw_text (font, al_map_rgb (255, 255, 255),
+                        SCREEN_W / 2, SCREEN_H / 2 + 20,
+                        ALLEGRO_ALIGN_CENTER, "Pressione ENTER para voltar ao Menu");
+            break;
+    }
+
+    // Mostra o desenho feito
+    al_flip_display();
+}
