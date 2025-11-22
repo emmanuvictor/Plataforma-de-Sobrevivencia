@@ -233,7 +233,7 @@ void init_game_positions() {
 
     // --- CRIA INIMIGOS ---
     criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
-    criar_inimigo (2500, SCREEN_H, -2.0, 2500, tamanho_nivel, fantasma_frames[0]);
+    criar_inimigo (2500, SCREEN_H, -3.0, 2500, tamanho_nivel, fantasma_frames[0]);
     //criar_inimigo (2500, SCREEN_H, 3.0, fantasma_image);
 
     // Define fundo inicial
