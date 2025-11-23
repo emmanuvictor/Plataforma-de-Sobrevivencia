@@ -65,7 +65,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
                 if (dist_porta < INTERACT_RANG && nivel_atual == 1) {
                     // MUDA NIVEL
                     nivel_atual = 2;
-                    fundo_atual = fundo_nivel_2;        // Troca fundo para a floresta
+                    //fundo_atual = fundo_nivel_2;        // Troca fundo para a floresta
 
                     // Reseta posições para o nível 2
                     player_x = 100.0;

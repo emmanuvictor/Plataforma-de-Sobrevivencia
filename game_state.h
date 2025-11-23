@@ -26,6 +26,7 @@
 #define INVINCIBILITY_DURATION 30
 #define MAX_INIMIGOS 50
 #define FANTASMA_FRAMES 6
+#define MAX_PLATAFORMAS 20
 
 // --- Constantes Menu ---
 #define BOTAO_JOGAR_Y1 100
@@ -46,6 +47,7 @@ enum GAME_STATE {
     STATE_GAME_OVER
 };
 
+// Estrutura definição inimigos
 typedef struct {
     float x, y;
     float vel_x;
@@ -62,6 +64,14 @@ typedef struct {
     int anim_frame;
     int anim_timer;
 } Inimigo;
+
+// Estrutura definicao plataformas
+typedef struct {
+    float x, y;
+    int w, h;
+    bool ativa;
+    ALLEGRO_BITMAP *imagem;
+} Plataforma;
 
 extern int estado_do_jogo;
 extern int nivel_atual;
@@ -84,10 +94,11 @@ extern ALLEGRO_BITMAP *npc_dormindo_image;
 extern ALLEGRO_BITMAP *fantasma_image;
 extern ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
 extern ALLEGRO_BITMAP *fundo_imagem;
-extern ALLEGRO_BITMAP *fundo_nivel_2;
 extern ALLEGRO_BITMAP *fundo_atual;
 extern ALLEGRO_BITMAP *porta_imagem;
 extern ALLEGRO_BITMAP *menu_fundo_imagem;
+extern ALLEGRO_BITMAP *game_over_imagem;
+extern ALLEGRO_BITMAP *plataforma_imagem;
 
 // --- Variaveis Globais do Jogo ---
 extern const char *dialogo_atual;
@@ -99,5 +110,6 @@ extern float camera_x;
 extern bool is_on_ground, face_direita, is_crouching, is_running;
 extern int current_run_frame, current_jump_frame, frame_delay_counter;
 extern Inimigo lista_inimigos[MAX_INIMIGOS];
+extern Plataforma lista_plataformas[MAX_PLATAFORMAS];
 
 #endif

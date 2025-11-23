@@ -40,7 +40,26 @@ void draw_game() {
                 al_draw_bitmap (fundo_atual, bg_x, 0, 0);
                 bg_x += largura_bg;
             }
-                    
+            
+            // --- DESENHA PLATAFORMAS ---
+            for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+                if (lista_plataformas[i].ativa) {
+                    if (lista_plataformas[i].imagem) {
+                        al_draw_bitmap (lista_plataformas[i].imagem, 
+                                       lista_plataformas[i].x - camera_x, 
+                                       lista_plataformas[i].y, 0);
+                    } else {
+                        // Desenha retângulo verde se não tiver imagem
+                        al_draw_filled_rectangle (
+                            lista_plataformas[i].x - camera_x, lista_plataformas[i].y,
+                            lista_plataformas[i].x - camera_x + lista_plataformas[i].w,
+                            lista_plataformas[i].y + lista_plataformas[i].h,
+                            al_map_rgb(0, 200, 0)
+                        );
+                    }
+                }
+            }
+
             // --- DEFINE A FLAG DE ESPELHAMENTO ---
             int flags = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
 
@@ -51,7 +70,7 @@ void draw_game() {
             // ---DESENHA INIMIGOS ---
             for (int i = 0; i < MAX_INIMIGOS; i++) {
                 if (lista_inimigos[i].ativo) {
-                    int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
+                    //int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
 
                     al_draw_bitmap (
                         lista_inimigos[i].imagem,
@@ -102,6 +121,25 @@ void draw_game() {
             
             int flags1 = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
             
+            // --- DESENHA PLATAFORMAS ---
+            for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+                if (lista_plataformas[i].ativa) {
+                    if (lista_plataformas[i].imagem) {
+                        al_draw_bitmap (lista_plataformas[i].imagem, 
+                                       lista_plataformas[i].x - camera_x, 
+                                       lista_plataformas[i].y, 0);
+                    } else {
+                        // Desenha retângulo verde se não tiver imagem
+                        al_draw_filled_rectangle (
+                            lista_plataformas[i].x - camera_x, lista_plataformas[i].y,
+                            lista_plataformas[i].x - camera_x + lista_plataformas[i].w,
+                            lista_plataformas[i].y + lista_plataformas[i].h,
+                            al_map_rgb(0, 200, 0)
+                        );
+                    }
+                }
+            }
+
             // Desenha personagem deslocado
             float player_screen_x = player_x - camera_x;
            
@@ -142,9 +180,9 @@ void draw_game() {
         }
 
         case STATE_GAME_OVER:
-            al_draw_bitmap (menu_fundo_imagem, 0, 0, 0);        // MUDAR ESSA IMAGEM
+            al_draw_bitmap (game_over_imagem, 0, 0, 0);        // MUDAR ESSA IMAGEM
 
-            al_draw_text (font, al_map_rgb (255, 0, 0),
+            al_draw_text (font, al_map_rgb (0, 0, 0),
                         SCREEN_W / 2, SCREEN_H / 2 - 40,
                         ALLEGRO_ALIGN_CENTER, "GAME OVER");
             al_draw_text (font, al_map_rgb (255, 255, 255),

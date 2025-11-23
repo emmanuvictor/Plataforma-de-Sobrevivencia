@@ -163,6 +163,12 @@ bool load_all_assets() {
         return false;
     }
 
+    // --- CARREGA IMAGEM PLATAFORMA ---
+    plataforma_imagem = al_load_bitmap ("imagens/plataformas/plataforma-concreto.png");
+    if (!plataforma_imagem) {
+        fprintf (stderr, "Falha ao carregar 'plataforma-concreto.png'!\n");
+    }
+
     // --- CARREGA IMAGEM PORTA (CENA 1) ---
     porta_imagem = al_load_bitmap ("imagens/porta.png");
     if (!porta_imagem) {
@@ -214,6 +220,28 @@ void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x
     }
 }
 
+void criar_plataforma (float x, float y) {
+    for (int i=0; i < MAX_PLATAFORMAS; i++) {
+        if (!lista_plataformas[i].ativa) {
+            lista_plataformas[i].ativa = true;
+            lista_plataformas[i].x = x;
+            lista_plataformas[i].y = y;
+            
+            if (plataforma_imagem) {
+                lista_plataformas[i].w = al_get_bitmap_width (plataforma_imagem);
+                lista_plataformas[i].h = al_get_bitmap_height (plataforma_imagem);
+                lista_plataformas[i].imagem = plataforma_imagem;
+            } else {
+                // Tamanho padrão se não tiver imagem
+                lista_plataformas[i].w = 100; 
+                lista_plataformas[i].h = 20;
+                lista_plataformas[i].imagem = NULL;
+            }
+            return;
+        }
+    }
+}
+
 // Função para definir posições iniciais
 void init_game_positions() {  
     // --- CONFIGURACAO NIVEL 1 ---
@@ -238,6 +266,16 @@ void init_game_positions() {
 
     // Define fundo inicial
     fundo_atual = fundo_imagem;
+
+    for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+        lista_plataformas[i].ativa = false;
+    }
+
+    if (fundo_atual == fundo_imagem) {
+        criar_plataforma (400, 250);
+        criar_plataforma (600, 200);
+        criar_plataforma (800, 150);
+    }
 }
 
 // Função para limpar toda a memória
@@ -261,9 +299,12 @@ void shutdown_game() {
     }
 
     al_destroy_bitmap (fundo_imagem);
-    al_destroy_bitmap (fundo_nivel_2);
     al_destroy_bitmap (porta_imagem);
     al_destroy_bitmap (menu_fundo_imagem);
+    
+    if (plataforma_imagem) {
+        al_destroy_bitmap (plataforma_imagem);
+    }
     
     al_destroy_font (font);
     al_destroy_font (font_dialogo);

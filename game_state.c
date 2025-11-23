@@ -21,10 +21,11 @@ ALLEGRO_BITMAP *npc_dormindo_image = NULL;
 ALLEGRO_BITMAP *fantasma_image = NULL;
 ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
 ALLEGRO_BITMAP *fundo_imagem = NULL;
-ALLEGRO_BITMAP *fundo_nivel_2 = NULL;
 ALLEGRO_BITMAP *fundo_atual = NULL;
 ALLEGRO_BITMAP *porta_imagem = NULL;
 ALLEGRO_BITMAP *menu_fundo_imagem = NULL;
+ALLEGRO_BITMAP *game_over_imagem = NULL;
+ALLEGRO_BITMAP *plataforma_imagem = NULL;
 
 // --- Variaveis de Jogo ---
 const char *dialogo_atual = "";
@@ -45,6 +46,8 @@ float porta_y = 0;
 float camera_x = 0;
 
 Inimigo lista_inimigos[MAX_INIMIGOS];
+
+Plataforma lista_plataformas[MAX_PLATAFORMAS];
 
 int player_hp = PLAYER_MAX_HP;
 int invicibility_timer = 0;
