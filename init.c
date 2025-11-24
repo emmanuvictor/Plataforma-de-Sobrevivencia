@@ -164,7 +164,7 @@ bool load_all_assets() {
     }
 
     // --- CARREGA IMAGEM PLATAFORMA ---
-    plataforma_imagem = al_load_bitmap ("imagens/plataformas/plataforma-concreto.png");
+    plataforma_imagem = al_load_bitmap ("imagens/plataformas/plataforma-rocha.png");
     if (!plataforma_imagem) {
         fprintf (stderr, "Falha ao carregar 'plataforma-concreto.png'!\n");
     }
@@ -272,9 +272,9 @@ void init_game_positions() {
     }
 
     if (fundo_atual == fundo_imagem) {
-        criar_plataforma (400, 250);
-        criar_plataforma (600, 200);
-        criar_plataforma (800, 150);
+        criar_plataforma (1100, SCREEN_H - 75);
+        criar_plataforma (1230, SCREEN_H - 125);
+        criar_plataforma (1280, SCREEN_H - 125);
     }
 }
 
