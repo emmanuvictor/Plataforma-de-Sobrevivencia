@@ -40,6 +40,19 @@ void draw_game() {
                 al_draw_bitmap (fundo_atual, bg_x, 0, 0);
                 bg_x += largura_bg;
             }
+
+            // --- DESENHA CHAO COMPLETO ---
+            if (chao_imagem) {
+                int w_chao = al_get_bitmap_width (chao_imagem);
+                int h_chao = al_get_bitmap_height (chao_imagem);
+
+                float chao_draw_x = -(int)camera_x % w_chao;
+
+                while (chao_draw_x < SCREEN_W) {
+                    al_draw_bitmap (chao_imagem, chao_draw_x, SCREEN_H - h_chao, 0);
+                    chao_draw_x += w_chao;
+                }
+            }
             
             // --- DESENHA PLATAFORMAS ---
             for (int i = 0; i < MAX_PLATAFORMAS; i++) {
@@ -120,6 +133,19 @@ void draw_game() {
             al_draw_bitmap (npc_image, npc_x - camera_x, npc_y - 60, 0);
             
             int flags1 = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
+
+            // --- DESENHA CHAO COMPLETO ---
+            if (chao_imagem) {
+                int w_chao = al_get_bitmap_width (chao_imagem);
+                int h_chao = al_get_bitmap_height (chao_imagem);
+
+                float chao_draw_x = -(int)camera_x % w_chao;
+
+                while (chao_draw_x < SCREEN_W) {
+                    al_draw_bitmap (chao_imagem, chao_draw_x, SCREEN_H - h_chao, 0);
+                    chao_draw_x += w_chao;
+                }
+            }
             
             // --- DESENHA PLATAFORMAS ---
             for (int i = 0; i < MAX_PLATAFORMAS; i++) {

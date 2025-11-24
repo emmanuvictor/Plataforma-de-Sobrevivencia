@@ -92,26 +92,47 @@ void update_game() {
         int largura_player_atual;
 
         // Altura
-        if (is_crouching) altura_atual_jogador = al_get_bitmap_height(player_crouch_image);
-        else if (!is_on_ground) altura_atual_jogador = al_get_bitmap_height(player_jumping_frames[current_jump_frame]);
-        else if (is_running) altura_atual_jogador = al_get_bitmap_height(player_running_frames[current_run_frame]);
-        else altura_atual_jogador = al_get_bitmap_height(player_image);
+        if (is_crouching) {
+            altura_atual_jogador = al_get_bitmap_height(player_crouch_image);
+        }
+        else if (!is_on_ground) {
+            altura_atual_jogador = al_get_bitmap_height(player_jumping_frames[current_jump_frame]);
+        }
+        else if (is_running) {
+            altura_atual_jogador = al_get_bitmap_height(player_running_frames[current_run_frame]);
+        }
+        else {
+            altura_atual_jogador = al_get_bitmap_height(player_image);
+        }
 
         // Largura
-        if (is_crouching) largura_player_atual = al_get_bitmap_width(player_crouch_image);
-        else if (!is_on_ground) largura_player_atual = al_get_bitmap_width(player_jumping_frames[current_jump_frame]);
-        else if (is_running) largura_player_atual = al_get_bitmap_width(player_running_frames[current_run_frame]);
-        else largura_player_atual = al_get_bitmap_width(player_image);
+        if (is_crouching) {
+            largura_player_atual = al_get_bitmap_width(player_crouch_image);
+        }
+        else if (!is_on_ground) {
+            largura_player_atual = al_get_bitmap_width(player_jumping_frames[current_jump_frame]);
+        }
+        else if (is_running) {
+            largura_player_atual = al_get_bitmap_width(player_running_frames[current_run_frame]);
+        }
+        else {
+            largura_player_atual = al_get_bitmap_width(player_image);
+        }
             
         // Assume que está no ar até provar o contrário
         is_on_ground = false; 
 
         // 3. Colisão com o CHÃO DO MUNDO (Limite inferior da tela)
-        float chao_y = SCREEN_H - altura_atual_jogador;
+        int altura_chao = 0;
+        if (chao_imagem) {
+            altura_chao = al_get_bitmap_height (chao_imagem);
+        }
+
+        float chao_y = SCREEN_H - altura_chao - altura_atual_jogador;
         if (player_y >= chao_y) {
             player_y = chao_y;
-            player_vy = 0;          
-            is_on_ground = true;    
+            player_vy = 0;
+            is_on_ground = true;
         }
 
         // 4. Colisão com PLATAFORMAS (NOVO CÓDIGO) 

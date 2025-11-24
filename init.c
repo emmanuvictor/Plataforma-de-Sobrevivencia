@@ -156,6 +156,13 @@ bool load_all_assets() {
         return false;
     }
 
+    // --- CARREGA CHAO ---
+    chao_imagem = al_load_bitmap ("imagens/plataformas/chao.png");
+    if (!chao_imagem) {
+        fprintf (stderr, "Falha ao carregar 'chao.png'!\n");
+        return false;
+    }
+
     // --- CARREGA IMAGEM DE FUNDO DO MENU ---
     menu_fundo_imagem = al_load_bitmap ("imagens/fundos_menu/cascata.jpg");
     if (!menu_fundo_imagem) {
@@ -299,7 +306,11 @@ void shutdown_game() {
     }
 
     al_destroy_bitmap (fundo_imagem);
-    al_destroy_bitmap (porta_imagem);
+
+    if (chao_imagem) {
+        al_destroy_bitmap (chao_imagem);
+    }
+
     al_destroy_bitmap (menu_fundo_imagem);
     
     if (plataforma_imagem) {
