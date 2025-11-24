@@ -83,13 +83,13 @@ void draw_game() {
             // ---DESENHA INIMIGOS ---
             for (int i = 0; i < MAX_INIMIGOS; i++) {
                 if (lista_inimigos[i].ativo) {
-                    //int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
+                    int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
 
                     al_draw_bitmap (
                         lista_inimigos[i].imagem,
                         lista_inimigos[i].x - camera_x,
                         lista_inimigos[i].y,
-                        flags
+                        flags_inimigo
                     );
                 }
             }
@@ -206,7 +206,7 @@ void draw_game() {
         }
 
         case STATE_GAME_OVER:
-            al_draw_bitmap (game_over_imagem, 0, 0, 0);        // MUDAR ESSA IMAGEM
+            al_draw_bitmap (game_over_imagem, 0, 0, 0);       
 
             al_draw_text (font, al_map_rgb (0, 0, 0),
                         SCREEN_W / 2, SCREEN_H / 2 - 40,

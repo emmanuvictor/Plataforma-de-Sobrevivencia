@@ -232,11 +232,12 @@ void update_game() {
                     // --- COLISAO (JOGADOR X INIMIGO) ---
                     const int PAD_X = 90;
                     const int PAD_Y = 0;
+                    const int PAD_BAIXO = 90;
 
                     float e_x1 = lista_inimigos[i].x + PAD_X;
                     float e_y1 = lista_inimigos[i].y + PAD_Y;
                     float e_x2 = (lista_inimigos[i].x + al_get_bitmap_width(lista_inimigos[i].imagem)) - PAD_X;
-                    float e_y2 = lista_inimigos[i].y + al_get_bitmap_height(lista_inimigos[i].imagem);
+                    float e_y2 = (lista_inimigos[i].y + al_get_bitmap_height(lista_inimigos[i].imagem)) - PAD_BAIXO;
 
                     bool colidiu = (p_x1 < e_x2 && p_x2 > e_x1 && p_y1 < e_y2 && p_y2 > e_y1);
 

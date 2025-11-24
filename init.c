@@ -156,6 +156,13 @@ bool load_all_assets() {
         return false;
     }
 
+    // --- CARREGA IMAGEM GAME OVER ---
+    game_over_imagem = al_load_bitmap ("imagens/fundos/floresta-gameover.png");
+    if (!game_over_imagem) {
+        fprintf (stderr, "Falha ao carregar imagem 'floresta-gameover.png'!\n");
+        return false;
+    }
+
     // --- CARREGA CHAO ---
     chao_imagem = al_load_bitmap ("imagens/plataformas/chao.png");
     if (!chao_imagem) {
@@ -170,7 +177,7 @@ bool load_all_assets() {
         return false;
     }
 
-    // --- CARREGA IMAGEM PLATAFORMA ---
+    // --- CARREGA IMAGENS PLATAFORMA ---
     plataforma_imagem = al_load_bitmap ("imagens/plataformas/plataforma-rocha.png");
     if (!plataforma_imagem) {
         fprintf (stderr, "Falha ao carregar 'plataforma-rocha.png'!\n");
@@ -179,6 +186,11 @@ bool load_all_assets() {
     plataforma_madeira_imagem = al_load_bitmap ("imagens/plataformas/plataforma-corda.png");
     if (!plataforma_madeira_imagem) {
         fprintf (stderr, "Falha ao carregar 'plataforma-corda.png'!\n");
+    }
+
+    plataforma_rocha_imagem = al_load_bitmap ("imagens/plataformas/rocha.png");
+    if (!plataforma_rocha_imagem) {
+        fprintf (stderr, "Falha ao carregar 'rocha.png'!\n");
     }
 
     // --- CARREGA IMAGEM PORTA (CENA 1) ---
@@ -276,7 +288,7 @@ void init_game_positions() {
     // --- CRIA INIMIGOS ---
     criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
     criar_inimigo (2500, SCREEN_H, -3.0, 2500, tamanho_nivel, fantasma_frames[0]);
-    //criar_inimigo (2500, SCREEN_H, 3.0, fantasma_image);
+    criar_inimigo (1231, SCREEN_H - 182, 1.0, 1220, 1400, fantasma_frames[0]);
 
     // Define fundo inicial
     fundo_atual = fundo_imagem;
@@ -286,14 +298,15 @@ void init_game_positions() {
     }
 
     if (fundo_atual == fundo_imagem) {
-        // Plataforma Rocha
-        criar_plataforma (1100, SCREEN_H - 75, plataforma_imagem);
-        criar_plataforma (1400, SCREEN_H - 75, plataforma_imagem);
-        criar_plataforma (1510, SCREEN_H - 150, plataforma_imagem);
+        // Plataforma Peqeuna
+        criar_plataforma (1055, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (1500, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (1580, SCREEN_H - 150, plataforma_imagem);
 
-        // Plataforma Corda
-        criar_plataforma (1230, SCREEN_H - 125, plataforma_madeira_imagem);
-        //criar_plataforma (1290, SCREEN_H - 125, plataforma_madeira_imagem);
+        // Plataforma Rocha
+        criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
+        criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
+        criar_plataforma (1326, SCREEN_H - 180, plataforma_rocha_imagem);
         //criar_plataforma (1590, SCREEN_H - 200, plataforma_madeira_imagem);
         //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
     }
@@ -322,6 +335,8 @@ void shutdown_game() {
 
     al_destroy_bitmap (fundo_imagem);
 
+    al_destroy_bitmap (game_over_imagem);
+
     if (chao_imagem) {
         al_destroy_bitmap (chao_imagem);
     }
@@ -332,6 +347,9 @@ void shutdown_game() {
         al_destroy_bitmap (plataforma_imagem);
     }
     if (plataforma_madeira_imagem) {
+        al_destroy_bitmap (plataforma_madeira_imagem);
+    }
+    if (plataforma_rocha_imagem) {
         al_destroy_bitmap (plataforma_madeira_imagem);
     }
     

@@ -27,6 +27,7 @@ ALLEGRO_BITMAP *menu_fundo_imagem = NULL;
 ALLEGRO_BITMAP *game_over_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_madeira_imagem = NULL;
+ALLEGRO_BITMAP *plataforma_rocha_imagem = NULL;
 ALLEGRO_BITMAP *chao_imagem = NULL;
 
 // --- Variaveis de Jogo ---

@@ -59,20 +59,6 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
                     estado_do_jogo = STATE_TALKING;
                     dialogo_atual = "meow, meow meow... (Ola, meu nome eh Pecho Nego...)";
                 }
-                
-                // 2. Tenta usar Porta
-                float dist_porta = fabs(player_x - porta_x);
-                if (dist_porta < INTERACT_RANG && nivel_atual == 1) {
-                    // MUDA NIVEL
-                    nivel_atual = 2;
-                    //fundo_atual = fundo_nivel_2;        // Troca fundo para a floresta
-
-                    // Reseta posições para o nível 2
-                    player_x = 100.0;
-                    player_y = 100.0;
-                    is_on_ground = false;
-                    camera_x = 0;
-                }
             }
             // Se já estamos FALANDO, 'E' fecha dialogo
             else if (estado_do_jogo == STATE_TALKING) {
