@@ -230,7 +230,7 @@ void update_game() {
                     lista_inimigos[i].imagem = fantasma_frames[lista_inimigos[i].anim_frame];
 
                     // --- COLISAO (JOGADOR X INIMIGO) ---
-                    const int PAD_X = 30; // MANTENHA 30 (90 QUEBRA A COLISÃO)
+                    const int PAD_X = 90;
                     const int PAD_Y = 0;
 
                     float e_x1 = lista_inimigos[i].x + PAD_X;

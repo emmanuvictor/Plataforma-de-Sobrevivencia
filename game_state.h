@@ -99,6 +99,7 @@ extern ALLEGRO_BITMAP *porta_imagem;
 extern ALLEGRO_BITMAP *menu_fundo_imagem;
 extern ALLEGRO_BITMAP *game_over_imagem;
 extern ALLEGRO_BITMAP *plataforma_imagem;
+extern ALLEGRO_BITMAP *plataforma_madeira_imagem;
 extern ALLEGRO_BITMAP *chao_imagem;
 
 // --- Variaveis Globais do Jogo ---
