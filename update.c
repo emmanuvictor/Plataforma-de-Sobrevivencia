@@ -87,6 +87,8 @@ void update_game() {
         player_vy += GRAVIDADE;
         player_y += player_vy;
 
+        bool estava_caindo = (player_vy > 0);
+
         // 2. Calcula dimensões atuais do jogador (necessário para colisão)
         int altura_atual_jogador;
         int largura_player_atual;
@@ -94,66 +96,57 @@ void update_game() {
         // Altura
         if (is_crouching) {
             altura_atual_jogador = al_get_bitmap_height(player_crouch_image);
-        }
-        else if (!is_on_ground) {
-            altura_atual_jogador = al_get_bitmap_height(player_jumping_frames[current_jump_frame]);
-        }
-        else if (is_running) {
-            altura_atual_jogador = al_get_bitmap_height(player_running_frames[current_run_frame]);
-        }
-        else {
-            altura_atual_jogador = al_get_bitmap_height(player_image);
-        }
-
-        // Largura
-        if (is_crouching) {
             largura_player_atual = al_get_bitmap_width(player_crouch_image);
         }
         else if (!is_on_ground) {
+            altura_atual_jogador = al_get_bitmap_height(player_jumping_frames[current_jump_frame]);
             largura_player_atual = al_get_bitmap_width(player_jumping_frames[current_jump_frame]);
         }
         else if (is_running) {
+            altura_atual_jogador = al_get_bitmap_height(player_running_frames[current_run_frame]);
             largura_player_atual = al_get_bitmap_width(player_running_frames[current_run_frame]);
         }
         else {
+            altura_atual_jogador = al_get_bitmap_height(player_image);
             largura_player_atual = al_get_bitmap_width(player_image);
         }
-            
-        // Assume que está no ar até provar o contrário
+        
+        // Ajuste visual do pé
+        const int AJUSTE_PE = 5;
+        int altura_colisao = altura_atual_jogador - AJUSTE_PE;
+
+        // Assume que está no ar
         is_on_ground = false; 
 
         // 3. Colisão com o CHÃO DO MUNDO (Limite inferior da tela)
-        int altura_chao = 0;
+        /*int altura_chao = 0;
         if (chao_imagem) {
             altura_chao = al_get_bitmap_height (chao_imagem);
-        }
+        }*/
 
-        float chao_y = SCREEN_H - altura_chao - altura_atual_jogador;
+        int h_chao = chao_imagem ? al_get_bitmap_height (chao_imagem) : 0;
+        float chao_y = SCREEN_H - h_chao - altura_atual_jogador;
+
         if (player_y >= chao_y) {
             player_y = chao_y;
             player_vy = 0;
             is_on_ground = true;
         }
 
-        // 4. Colisão com PLATAFORMAS (NOVO CÓDIGO) 
-        // Só verifica se estiver caindo (velocidade positiva)
-        if (player_vy >= 0) { 
-            float pe_jogador = player_y + altura_atual_jogador;
-            float x_jogador_centro = player_x + (largura_player_atual / 2);
+        // 4.Plataformas
+        if (estava_caindo) {
+            float pe_jogador = player_y + altura_colisao;
+            float x_centro = player_x + (largura_player_atual / 2);
 
             for (int i = 0; i < MAX_PLATAFORMAS; i++) {
                 if (lista_plataformas[i].ativa) {
-                    // Verifica se o centro do jogador está dentro da largura da plataforma
-                    if (x_jogador_centro > lista_plataformas[i].x && 
-                        x_jogador_centro < lista_plataformas[i].x + lista_plataformas[i].w) {
+                    if (x_centro > lista_plataformas[i].x - 10 &&
+                        x_centro < lista_plataformas[i].x + lista_plataformas[i].w + 10) {
                         
-                        // Verifica altura: O pé cruzou o topo da plataforma?
-                        // (Com tolerância de 16 pixels para a velocidade da queda)
-                        if (pe_jogador >= lista_plataformas[i].y && 
+                        if (pe_jogador >= lista_plataformas[i].y &&
                             pe_jogador <= lista_plataformas[i].y + 16) {
-                            
-                            // Colidiu! Pousa na plataforma
-                            player_y = lista_plataformas[i].y - altura_atual_jogador;
+
+                            player_y =  lista_plataformas[i].y - altura_colisao;
                             player_vy = 0;
                             is_on_ground = true;
                         }
@@ -162,11 +155,11 @@ void update_game() {
             }
         }
 
-        // ============================================================
-
         // --- ATUALIZA LIMITES DO JOGADOR NO MUNDO ---
         int largura_mundo = al_get_bitmap_width(fundo_atual);
-        if (largura_mundo < SCREEN_W) largura_mundo = 4000; // Segurança
+        if (largura_mundo < SCREEN_W) {
+            largura_mundo = 4000; // Segurança
+        }
 
         if (player_x < 0) {
             player_x = 0;
@@ -243,11 +236,24 @@ void update_game() {
 
                     // Acao quando colide
                     if (colidiu && invicibility_timer == 0) {
-                        player_hp -= 1;    
-                        invicibility_timer = INVINCIBILITY_DURATION;   
+                        // --- LOGICA PULO NA CABEÇA
+                        float centro_inimigo_y = e_y1 + (e_y2 - e_y1) / 2;
 
-                        if (player_hp <= 0) {
-                            estado_do_jogo = STATE_GAME_OVER;
+                        if (estava_caindo > 0 && p_y2 < centro_inimigo_y + 30) {
+                            // Matou inimigo
+                            lista_inimigos[i].ativo = false;
+                            player_vy = -10;
+                            is_on_ground = false;
+                        }
+                        else {
+                            // Tomou dano (nao esta invencivel)
+                            if (invicibility_timer == 0) {
+                                player_hp -= 1;
+                                invicibility_timer = INVINCIBILITY_DURATION;
+                                if (player_hp <= 0) {
+                                    estado_do_jogo = STATE_GAME_OVER;
+                                }
+                            }
                         }
                     }  
                 }

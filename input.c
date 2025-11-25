@@ -1,5 +1,6 @@
 #include "input.h"
 #include "game_state.h"
+#include "init.h"
 
 void handle_input (ALLEGRO_EVENT *evento, bool *running) {
     // --- FECHAR A JANELA (X) ---
@@ -82,6 +83,8 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
             }
             else if (estado_do_jogo == STATE_GAME_OVER) {
                 // Reseta o jogo e volta ao menu
+                init_game_positions();
+
                 player_hp = PLAYER_MAX_HP;
                 player_x = SCREEN_W / 2.0;
                 player_y = SCREEN_H / 2.0;

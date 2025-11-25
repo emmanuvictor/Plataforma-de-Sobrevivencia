@@ -301,13 +301,17 @@ void init_game_positions() {
         // Plataforma Peqeuna
         criar_plataforma (1055, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1500, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (1580, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1650, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1700, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1750, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1800, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1950, SCREEN_H - 80, plataforma_imagem);
 
         // Plataforma Rocha
         criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1326, SCREEN_H - 180, plataforma_rocha_imagem);
-        //criar_plataforma (1590, SCREEN_H - 200, plataforma_madeira_imagem);
+        //criar_plataforma (1700, SCREEN_H - 150, plataforma_rocha_imagem);
         //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
     }
 }
