@@ -217,6 +217,17 @@ void draw_game() {
             break;
     }
 
+    // --- DEBUG: MOSTRAR POSICAO MOUSE ---
+    float mouse_mundo_x = mouse_x + camera_x;
+    float mouse_mundo_y = mouse_y;
+
+    char texto_debug[100];
+    sprintf (texto_debug, "Mouse Tela: %d, %d | Mouse Mundo: %.0f, %.0f",
+            mouse_x, mouse_y, mouse_mundo_x, mouse_mundo_y);
+    
+    al_draw_filled_rectangle (0, 0, 400, 20, al_map_rgb (0, 0, 0));
+    al_draw_text (font_debug, al_map_rgb (255, 255, 0), 10, 0, 0, texto_debug);
+
     // Mostra o desenho feito
     al_flip_display();
 }

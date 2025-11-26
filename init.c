@@ -193,6 +193,12 @@ bool load_all_assets() {
         fprintf (stderr, "Falha ao carregar 'rocha.png'!\n");
     }
 
+    // --- CARREGA IMAGEM ESCADA ---
+    //escada_imagem = al_load_bitmap ("imagens/escada.png");
+    //if (!escada_imagem) {
+    //    fprintf (stderr, "Falha ao carregar 'porta.png'!\n");
+    //}
+
     // --- CARREGA IMAGEM PORTA (CENA 1) ---
     porta_imagem = al_load_bitmap ("imagens/porta.png");
     if (!porta_imagem) {
@@ -214,6 +220,12 @@ bool load_all_assets() {
         return false;
     }
     
+    font_debug = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14, 0);
+    if (!font_debug) {
+        fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
+        return false;
+    }
+
     return true; // Deu tudo certo
 }
 
@@ -239,6 +251,7 @@ void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x
             lista_inimigos[i].direcao = (velocidade > 0) ? 1 : -1;
 
             lista_inimigos[i].y = y - al_get_bitmap_height (img);
+            
             return;
         }
     }
@@ -263,9 +276,25 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
                 lista_plataformas[i].h = 20;
                 lista_plataformas[i].imagem = NULL;
             }
+
             return;
         }
     }
+}
+
+void criar_escada (float x, float y, int h) {
+    for (int i = 0; i < MAX_ESCADAS; i++) {
+        if (!lista_escada[i].ativa) {
+            lista_escada[i].ativa = true;
+            lista_escada[i].x = x;
+            lista_escada[i].y = y;
+            lista_escada[i].w = 40;
+            lista_escada[i].h = h;
+            lista_escada[i].imagem = escada_imagem;
+
+            return;
+        }
+    }   
 }
 
 // Função para definir posições iniciais
@@ -289,6 +318,8 @@ void init_game_positions() {
     criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
     criar_inimigo (2500, SCREEN_H, -3.0, 2500, tamanho_nivel, fantasma_frames[0]);
     criar_inimigo (1231, SCREEN_H - 182, 1.0, 1220, 1400, fantasma_frames[0]);
+    criar_inimigo (1650, SCREEN_H, 1.0, 1650, 2000, fantasma_frames[0]);
+    //criar_inimigo (540, SCREEN_H - 40, 1.0, 540, 700, fantasma_frames[0]);
 
     // Define fundo inicial
     fundo_atual = fundo_imagem;
@@ -299,8 +330,8 @@ void init_game_positions() {
 
     if (fundo_atual == fundo_imagem) {
         // Plataforma Peqeuna
-        criar_plataforma (1055, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (1500, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (1035, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (1515, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1650, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1700, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1750, SCREEN_H - 150, plataforma_imagem);
@@ -311,8 +342,10 @@ void init_game_positions() {
         criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1326, SCREEN_H - 180, plataforma_rocha_imagem);
-        //criar_plataforma (1700, SCREEN_H - 150, plataforma_rocha_imagem);
+        criar_plataforma (2300, SCREEN_H - 150, plataforma_rocha_imagem);
         //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
+
+        cria
     }
 }
 

@@ -10,6 +10,7 @@ ALLEGRO_EVENT_QUEUE *fila_eventos = NULL;
 ALLEGRO_TIMER *timer = NULL;
 ALLEGRO_FONT *font = NULL;
 ALLEGRO_FONT *font_dialogo = NULL;
+ALLEGRO_FONT *font_debug = NULL;
 
 // --- Declaração Bitmaps ---
 ALLEGRO_BITMAP *player_image = NULL;
@@ -28,7 +29,8 @@ ALLEGRO_BITMAP *game_over_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_madeira_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_rocha_imagem = NULL;
-ALLEGRO_BITMAP *chao_imagem = NULL;
+ALLEGRO_BITMAP *chao_imagem = NULL; 
+ALLEGRO_BITMAP *escada_imagem = NULL;
 
 // --- Variaveis de Jogo ---
 const char *dialogo_atual = "";
@@ -49,16 +51,17 @@ float porta_y = 0;
 float camera_x = 0;
 
 Inimigo lista_inimigos[MAX_INIMIGOS];
-
 Plataforma lista_plataformas[MAX_PLATAFORMAS];
+Escada lista_escada[MAX_ESCADAS];
 
 int player_hp = PLAYER_MAX_HP;
 int invicibility_timer = 0;
 
-bool is_on_ground = false;
 bool face_direita = true;
+bool is_on_ground = false;
 bool is_crouching = false;
 bool is_running = false;
+bool is_climbing = false;
 
 int current_run_frame = 0;
 int current_jump_frame = 0;

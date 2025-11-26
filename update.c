@@ -225,7 +225,7 @@ void update_game() {
                     // --- COLISAO (JOGADOR X INIMIGO) ---
                     const int PAD_X = 90;
                     const int PAD_Y = 0;
-                    const int PAD_BAIXO = 90;
+                    const float PAD_BAIXO = 90;
 
                     float e_x1 = lista_inimigos[i].x + PAD_X;
                     float e_y1 = lista_inimigos[i].y + PAD_Y;

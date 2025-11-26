@@ -27,6 +27,7 @@
 #define MAX_INIMIGOS 50
 #define FANTASMA_FRAMES 6
 #define MAX_PLATAFORMAS 20
+#define MAX_ESCADAS 10
 
 // --- Constantes Menu ---
 #define BOTAO_JOGAR_Y1 100
@@ -73,6 +74,13 @@ typedef struct {
     ALLEGRO_BITMAP *imagem;
 } Plataforma;
 
+typedef struct {
+    float x, y;
+    int w, h;
+    bool ativa;
+    ALLEGRO_BITMAP *imagem;
+} Escada;
+
 extern int estado_do_jogo;
 extern int nivel_atual;
 extern int tamanho_nivel;       // Largura total do mundo
@@ -83,6 +91,7 @@ extern ALLEGRO_EVENT_QUEUE *fila_eventos;
 extern ALLEGRO_TIMER *timer;
 extern ALLEGRO_FONT *font;
 extern ALLEGRO_FONT *font_dialogo;
+extern ALLEGRO_FONT *font_debug;
 
 // --- Declaração Global dos Bitmap ---
 extern ALLEGRO_BITMAP *player_image;
@@ -102,17 +111,31 @@ extern ALLEGRO_BITMAP *plataforma_imagem;
 extern ALLEGRO_BITMAP *plataforma_madeira_imagem;
 extern ALLEGRO_BITMAP *plataforma_rocha_imagem;
 extern ALLEGRO_BITMAP *chao_imagem;
+extern ALLEGRO_BITMAP *escada_imagem;
 
 // --- Variaveis Globais do Jogo ---
 extern const char *dialogo_atual;
+
 extern int mouse_x, mouse_y, botao_selecionado;
+extern int player_hp, invicibility_timer;
+
+extern int current_run_frame;
+extern int current_jump_frame;
+extern int frame_delay_counter;
+
 extern float player_x, player_y, player_vy;
 extern float npc_x, npc_y, fantasma_x, fantasma_y, porta_x, porta_y;
-extern int player_hp, invicibility_timer;
 extern float camera_x;
-extern bool is_on_ground, face_direita, is_crouching, is_running;
-extern int current_run_frame, current_jump_frame, frame_delay_counter;
+
+extern bool face_direita;
+extern bool is_on_ground;
+extern bool is_crouching;
+extern bool is_running;
+extern bool is_climbing;
+
+// --- Variaveis com Vetores ---
 extern Inimigo lista_inimigos[MAX_INIMIGOS];
 extern Plataforma lista_plataformas[MAX_PLATAFORMAS];
+extern Escada lista_escada[MAX_ESCADAS];
 
 #endif
