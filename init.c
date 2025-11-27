@@ -194,13 +194,13 @@ bool load_all_assets() {
     }
 
     // --- CARREGA IMAGEM ESCADA ---
-    //escada_imagem = al_load_bitmap ("imagens/escada.png");
-    //if (!escada_imagem) {
-    //    fprintf (stderr, "Falha ao carregar 'porta.png'!\n");
-    //}
+    escada_imagem = al_load_bitmap ("imagens/objetos/escada.png");
+    if (!escada_imagem) {
+        fprintf (stderr, "Falha ao carregar 'escada.png'!\n");
+    }
 
-    // --- CARREGA IMAGEM PORTA (CENA 1) ---
-    porta_imagem = al_load_bitmap ("imagens/porta.png");
+    // --- CARREGA IMAGEM PORTA  ---
+    porta_imagem = al_load_bitmap ("imagens/objetos/porta.png");
     if (!porta_imagem) {
         fprintf (stderr, "Falha ao carregar 'porta.png'!\n");
         return false;
@@ -342,10 +342,12 @@ void init_game_positions() {
         criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1326, SCREEN_H - 180, plataforma_rocha_imagem);
-        criar_plataforma (2300, SCREEN_H - 150, plataforma_rocha_imagem);
+        //criar_plataforma (2300, SCREEN_H - 150, plataforma_rocha_imagem);
+        //criar_plataforma (2300, SCREEN_H - 100, plataforma_rocha_imagem);
+        //criar_plataforma (2300, SCREEN_H - 50, plataforma_rocha_imagem);
         //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
 
-        cria
+        criar_escada (2300, SCREEN_H - 120, 100);
     }
 }
 

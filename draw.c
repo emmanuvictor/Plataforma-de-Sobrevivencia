@@ -73,6 +73,35 @@ void draw_game() {
                 }
             }
 
+            // --- DESENHA ESCADAS ---
+            for (int i = 0; i < MAX_ESCADAS; i++) {
+                if (lista_escada[i].ativa) {
+                    // Cor marrom se não tiver imagem
+                    ALLEGRO_COLOR cor_escada = al_map_rgb(139, 69, 19); 
+                    
+                    if (lista_escada[i].imagem) {
+                         // Se tiver imagem, desenha ela esticada ou repetida?
+                         // Vamos desenhar esticada simples por enquanto
+                         al_draw_scaled_bitmap(lista_escada[i].imagem,
+                            0, 0, al_get_bitmap_width(lista_escada[i].imagem), al_get_bitmap_height(lista_escada[i].imagem),
+                            lista_escada[i].x - camera_x, lista_escada[i].y,
+                            lista_escada[i].w, lista_escada[i].h, 0);
+                    } else {
+                        // Desenha barras laterais
+                        al_draw_filled_rectangle(lista_escada[i].x - camera_x, lista_escada[i].y,
+                                                 lista_escada[i].x - camera_x + 5, lista_escada[i].y + lista_escada[i].h, cor_escada);
+                        al_draw_filled_rectangle(lista_escada[i].x + lista_escada[i].w - 5 - camera_x, lista_escada[i].y,
+                                                 lista_escada[i].x + lista_escada[i].w - camera_x, lista_escada[i].y + lista_escada[i].h, cor_escada);
+                        
+                        // Desenha degraus a cada 20px
+                        for(int y = 0; y < lista_escada[i].h; y+=20) {
+                             al_draw_filled_rectangle(lista_escada[i].x - camera_x, lista_escada[i].y + y,
+                                                      lista_escada[i].x + lista_escada[i].w - camera_x, lista_escada[i].y + y + 5, cor_escada);
+                        }
+                    }
+                }
+            }
+
             // --- DEFINE A FLAG DE ESPELHAMENTO ---
             int flags = face_direita ? 0 : ALLEGRO_FLIP_HORIZONTAL;
 

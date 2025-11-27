@@ -14,7 +14,7 @@
 #define FPS 30.0
 #define INTERACT_RANG 100.0
 #define SCREEN_W 810
-#define SCREEN_H 304
+#define SCREEN_H 300
 #define GRAVIDADE 1.0
 #define JUMP -15.0
 #define WALK_SPEED 4.0
