@@ -48,11 +48,12 @@
 
 // --- Estados de Jogo ---
 enum GAME_STATE {
+    STATE_TALKING,
     STATE_MENU,
     STATE_PLAYING,
     STATE_PAUSE,
     STATE_GAME_OVER,
-    STATE_TALKING
+    STATE_VICTORY
 };
 
 // Estrutura definição inimigos

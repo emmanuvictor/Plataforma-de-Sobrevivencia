@@ -5,7 +5,7 @@
 // FUNÇÃO AUXILIAR: Desenha o mundo do jogo 
 // ============================================================
 void draw_world() {
-    // 1. DESENHA O FUNDO (Parallax / Repetição)
+    // 1. DESENHA O FUNDO
     if (fundo_atual) {
         int largura_bg = al_get_bitmap_width (fundo_atual);
         // Evita divisão por zero se a imagem não carregou
@@ -32,7 +32,12 @@ void draw_world() {
         }
     }
 
-    // 3. DESENHA PLATAFORMAS
+    // 3. DESENHA PORTA
+    if (porta_imagem) {
+        al_draw_bitmap (porta_imagem, porta_x - camera_x, porta_y, 0);
+    }
+
+    // 4. DESENHA PLATAFORMAS
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
         if (lista_plataformas[i].ativa) {
             if (lista_plataformas[i].imagem) {
@@ -40,7 +45,7 @@ void draw_world() {
                                lista_plataformas[i].x - camera_x,
                                lista_plataformas[i].y, 0);
             } else {
-                // Fallback: Retângulo verde se não houver imagem
+                // Retângulo verde se não houver imagem
                 al_draw_filled_rectangle(
                     lista_plataformas[i].x - camera_x, lista_plataformas[i].y,
                     lista_plataformas[i].x - camera_x + lista_plataformas[i].w,
@@ -51,7 +56,7 @@ void draw_world() {
         }
     }
 
-    // 4. DESENHA NPC
+    // 5. DESENHA NPC
     // Verifica se o NPC está dormindo ou acordado
     ALLEGRO_BITMAP *img_npc = (estado_do_jogo == STATE_TALKING) ? npc_image : npc_dormindo_image;
     if (img_npc) {
@@ -60,7 +65,7 @@ void draw_world() {
          al_draw_bitmap(img_npc, npc_x - camera_x, npc_y + y_offset, 0);
     }
 
-    // 5. DESENHA INIMIGOS
+    // 6. DESENHA INIMIGOS
     for (int i = 0; i < MAX_INIMIGOS; i++) {
         if (lista_inimigos[i].ativo && lista_inimigos[i].imagem) {
             int flags_inimigo = (lista_inimigos[i].direcao == -1) ? ALLEGRO_FLIP_HORIZONTAL : 0;
@@ -73,7 +78,7 @@ void draw_world() {
         }
     }
 
-    // 6. DESENHA O JOGADOR
+    // 7. DESENHA O JOGADOR
     if (player_image) {
         // Lógica de piscar quando invencível (apenas desenha se par ou se timer for 0)
         bool draw_player = true;
@@ -126,8 +131,9 @@ void draw_game() {
     // Agora desenhamos a Interface (UI) por cima
     switch (estado_do_jogo) {
         case STATE_MENU:
-            if(menu_fundo_imagem) 
+            if (menu_fundo_imagem) {
                 al_draw_bitmap(menu_fundo_imagem, 0, 0, 0);
+            }
 
             ALLEGRO_COLOR cor_jogar = (botao_selecionado == 1) ? al_map_rgb(150, 150, 200) : al_map_rgb(100, 100, 100);
             ALLEGRO_COLOR cor_sair  = (botao_selecionado == 2) ? al_map_rgb(200, 150, 150) : al_map_rgb(100, 100, 100);
@@ -147,7 +153,7 @@ void draw_game() {
             break;
 
         case STATE_TALKING:
-            // HUD de vida (opcional durante o diálogo)
+            // HUD de vida 
             al_draw_filled_rectangle(10, 10, 110, 30, al_map_rgb(100, 0, 0));
             al_draw_filled_rectangle(10, 10, 10 + (player_hp * 10), 30, al_map_rgb(0, 255, 0));
 
@@ -189,13 +195,36 @@ void draw_game() {
             al_draw_text(font, al_map_rgb(0, 0, 0), SCREEN_W / 2, SCREEN_H / 2 - 40, ALLEGRO_ALIGN_CENTER, "GAME OVER");
             al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_W / 2, SCREEN_H / 2 + 20, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para voltar ao Menu");
             break;
+
+        case STATE_VICTORY:
+            // 1. Fundo
+            if (menu_fundo_imagem) {
+                al_draw_bitmap (game_over_imagem, 0, 0, 0);
+            } else {
+                al_clear_to_color (al_map_rgb (20, 20, 50));
+            }
+
+            // 2. Titulo de Vitoria 
+            al_draw_text (font, al_map_rgb (255, 215, 0), 
+                        SCREEN_W / 2, SCREEN_H / 2 - 50,
+                        ALLEGRO_ALIGN_CENTER, "VOCE VENCEU!");
+            // 3. Subtitulo            
+            al_draw_text (font_dialogo, al_map_rgb (255, 255, 255), 
+                        SCREEN_W / 2, SCREEN_H / 2 - 50,
+                        ALLEGRO_ALIGN_CENTER, "Parabens! Voce escapou do castelo.");
+            // 4. Instrução para sair                        
+            al_draw_text (font_dialogo, al_map_rgb (150, 150, 150), 
+                        SCREEN_W / 2, SCREEN_H / 2 + 50,
+                        ALLEGRO_ALIGN_CENTER, "Pressione ENTER para voltar ao Menu.");
+            break;
     }
 
     // --- DEBUG ---
     float mouse_mundo_x = mouse_x + camera_x;
     float mouse_mundo_y = mouse_y;
     char texto_debug[100];
-    sprintf(texto_debug, "Mouse: %d, %d | Mundo: %.0f, %.0f | FPS: %.0f", mouse_x, mouse_y, mouse_mundo_x, mouse_mundo_y, 1.0/FPS);
+    sprintf(texto_debug, "Estado: %d | Mouse: %d | Mundo: %.0f, %.0f | FPS: %.0f", 
+            estado_do_jogo, mouse_y, mouse_mundo_x, mouse_mundo_y, 1.0 / FPS);
     
     al_draw_text(font_debug, al_map_rgb(255, 255, 0), 10, 0, 0, texto_debug);
 

@@ -31,6 +31,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
                 botao_selecionado = 0;
             }
         }
+
         // Logica Pause
         else if (estado_do_jogo == STATE_PAUSE) {
             if (mouse_x >= BOTAO_X1 && mouse_x <= BOTAO_X2) {
@@ -91,11 +92,16 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
 
                 // 1. Tenta falar com NPC 
                 // Calcula distância horizontal entre player e npc
-                float dist_npc = fabs(player_x - npc_x);
+                float dist_npc = fabs (player_x - npc_x);
 
                 if (dist_npc < INTERACT_RANG && nivel_atual == 1) {
                     estado_do_jogo = STATE_TALKING;
                     dialogo_atual = "meow, meow meow... (Ola, meu nome eh Pecho Nego...)";
+                }
+
+                float dist_porta = fabs (player_x - porta_x);
+                if (dist_porta < 50.0) {
+                    estado_do_jogo = STATE_VICTORY;
                 }
             }
             // Se já estamos FALANDO, 'E' fecha dialogo
@@ -121,20 +127,18 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
             }
         }
 
-        // --- LÓGICA DO 'ENTER' (Menu e Game Over) ---
+        // --- LÓGICA DO 'ENTER' ---
         if (evento->keyboard.keycode == ALLEGRO_KEY_ENTER) {
             if (estado_do_jogo == STATE_MENU) {
+                init_game_positions();
                 estado_do_jogo = STATE_PLAYING;
             }
-            else if (estado_do_jogo == STATE_GAME_OVER) {
+            else if (estado_do_jogo == STATE_GAME_OVER || estado_do_jogo == STATE_VICTORY) {
                 // Reseta o jogo e volta ao menu
                 init_game_positions();
 
                 player_hp = PLAYER_MAX_HP;
-                player_x = SCREEN_W / 2.0;
-                player_y = SCREEN_H / 2.0;
-                player_vy = 0;
-                is_on_ground = false;
+                
                 estado_do_jogo = STATE_MENU;
                 
                 // Reseta nível se quiser voltar ao início completo

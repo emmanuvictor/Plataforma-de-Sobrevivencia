@@ -132,7 +132,7 @@ bool load_all_assets() {
 
     // --- POSICIONA NPC NO CHÃO ---
     npc_x = 1.0;
-    npc_y = SCREEN_H - al_get_bitmap_height (npc_image);
+    npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
 
     // --- CARREGA IMAGEM DO FANTASMA ---
     char nome_arq_fant[100];
@@ -330,14 +330,31 @@ void init_game_positions() {
     // --- POSICAO JOGADOR ---
     player_x = 100;
 
+    if (chao_imagem && player_image) {
+        int h_chao = al_get_bitmap_height (chao_imagem);
+        int h_player = al_get_bitmap_height (player_image);
+        player_y = SCREEN_H - h_chao - h_player;
+    } else {
+        player_y = 250;
+    }
+
+    // IMPORTANTE: Avisa a física que ele começou no chão
+    is_on_ground = true; 
+    player_vy = 0;
+    
+    // Zera variáveis de controle
+    is_running = false;
+    is_crouching = false;
+    face_direita = true;
+
     // --- POSICAO NPC (PECHO) ---
     npc_x = 200;
     npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
     
     // --- POSICAO PORTA ---
     int largura_porta = al_get_bitmap_width (porta_imagem);
-    porta_x = tamanho_nivel - largura_porta - 50;
-    porta_y = SCREEN_H - al_get_bitmap_height (porta_imagem);
+    porta_x = (tamanho_nivel - 300) - largura_porta - 50;
+    porta_y = (SCREEN_H + 30) - al_get_bitmap_height (porta_imagem);
 
     // --- CRIA INIMIGOS ---
     criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
@@ -406,6 +423,8 @@ void shutdown_game() {
     for (int i = 0; i < FANTASMA_FRAMES; i++) {
         al_destroy_bitmap (fantasma_frames[i]);
     }
+
+    al_destroy_bitmap (porta_imagem);
 
     al_destroy_bitmap (fundo_imagem);
 

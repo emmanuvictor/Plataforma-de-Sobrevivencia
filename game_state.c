@@ -1,7 +1,7 @@
 #include "game_state.h"
 
 // --- Estados de Jogo ---
-int estado_do_jogo = STATE_MENU;
+int estado_do_jogo = STATE_PLAYING;
 int nivel_atual = 1;
 
 // --- Ponteiros Allegro ---
