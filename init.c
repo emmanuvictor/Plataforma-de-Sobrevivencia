@@ -66,6 +66,7 @@ bool init_allegro_systems() {
     al_register_event_source (fila_eventos, al_get_keyboard_event_source());
     al_register_event_source (fila_eventos, al_get_timer_event_source (timer));
     al_register_event_source (fila_eventos, al_get_mouse_event_source());
+    al_set_blender (ALLEGRO_ADD, ALLEGRO_ALPHA, ALLEGRO_INVERSE_ALPHA);
     
     return true;
 }
@@ -264,7 +265,15 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
             lista_plataformas[i].x = x;
             lista_plataformas[i].y = y;
             
+            lista_plataformas[i].y_original = y;
+            lista_plataformas[i].timer_respawn = 0;
+            lista_plataformas[i].vel_y = 0;
+
+            lista_plataformas[i].quebravel = false;
+            lista_plataformas[i].caindo = false;
+
             ALLEGRO_BITMAP *img_usar = (img != NULL) ? img : plataforma_imagem;
+
 
             if (img_usar) {
                 lista_plataformas[i].w = al_get_bitmap_width (img_usar);
@@ -282,19 +291,35 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
     }
 }
 
-void criar_escada (float x, float y, int h) {
-    for (int i = 0; i < MAX_ESCADAS; i++) {
-        if (!lista_escada[i].ativa) {
-            lista_escada[i].ativa = true;
-            lista_escada[i].x = x;
-            lista_escada[i].y = y;
-            lista_escada[i].w = 40;
-            lista_escada[i].h = h;
-            lista_escada[i].imagem = escada_imagem;
+void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
+    for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+        if (!lista_plataformas[i].ativa) {
+            lista_plataformas[i].ativa = true;
+            lista_plataformas[i].x = x;
+            lista_plataformas[i].y = y;
+
+            lista_plataformas[i].y_original = y;
+
+            // Logica de queda
+            lista_plataformas[i].quebravel = true;
+            lista_plataformas[i].caindo = false;
+            lista_plataformas[i].timer_queda = 30;
+            lista_plataformas[i].vel_y = 0;
+
+            ALLEGRO_BITMAP *img_usar = (img !=  NULL) ? img : plataforma_imagem;
+            if (img_usar) {
+                lista_plataformas[i].w = al_get_bitmap_width (img_usar);
+                lista_plataformas[i].h = al_get_bitmap_height (img_usar);
+                lista_plataformas[i].imagem = img_usar;
+            } else {
+                lista_plataformas[i].w = 100;
+                lista_plataformas[i].h = 20;
+                lista_plataformas[i].imagem = NULL;
+            }
 
             return;
         }
-    }   
+    }
 }
 
 // Função para definir posições iniciais
@@ -324,20 +349,22 @@ void init_game_positions() {
     // Define fundo inicial
     fundo_atual = fundo_imagem;
 
+    //criar_porta (3900, SCREEN_H, porta_imagem);
+
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
         lista_plataformas[i].ativa = false;
     }
 
     if (fundo_atual == fundo_imagem) {
         // Plataforma Peqeuna
-        criar_plataforma (1035, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma_quebravel (1035, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1515, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1650, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1700, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1750, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1800, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1950, SCREEN_H - 80, plataforma_imagem);
-
+        
         // Plataforma Rocha
         criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
         criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
@@ -347,7 +374,15 @@ void init_game_positions() {
         //criar_plataforma (2300, SCREEN_H - 50, plataforma_rocha_imagem);
         //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
 
-        criar_escada (2300, SCREEN_H - 120, 100);
+        criar_plataforma_quebravel (600, SCREEN_H - 80, plataforma_imagem);
+
+        for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+            if (lista_plataformas[i].x == 600 && lista_plataformas[i].y == SCREEN_H - 80) {
+                lista_plataformas[i].quebravel = true;
+                lista_plataformas[i].timer_queda = 15;
+            }
+        }
+
     }
 }
 

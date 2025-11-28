@@ -2,6 +2,10 @@
 #include "game_state.h"   
     
 void update_game() {
+    if (!player_image || !player_crouch_image) {
+        return;
+    }
+
     // Inicia somente se estivermos no estado JOGANDO
     if (estado_do_jogo == STATE_PLAYING) {
         ALLEGRO_KEYBOARD_STATE key_state;
@@ -53,6 +57,35 @@ void update_game() {
             is_running = false;
         }
 
+        // ============================================================
+        // 2. ATUALIZAÇÃO DAS PLATAFORMAS
+        // ============================================================        
+        
+        // Logica plataforma quebrar
+        for (int i = 0; i < MAX_PLATAFORMAS; i++) {
+            if (lista_plataformas[i].ativa && lista_plataformas[i].caindo) {
+                lista_plataformas[i].vel_y += 0.5;
+                lista_plataformas[i].y += lista_plataformas[i].vel_y;
+
+                if (lista_plataformas[i].y > SCREEN_H + 100) {
+                    lista_plataformas[i].ativa = false;
+                    lista_plataformas[i].timer_respawn = 150;
+                }
+            }
+            else if (!lista_plataformas[i].ativa && lista_plataformas[i].quebravel) { 
+                if (lista_plataformas[i].timer_respawn > 0) {
+                    lista_plataformas[i].timer_respawn--;
+                } else {
+                    lista_plataformas[i].ativa = true;
+                    lista_plataformas[i].caindo = false;
+                    lista_plataformas[i].y = lista_plataformas[i].y_original;
+                    lista_plataformas[i].vel_y = 0;
+                    lista_plataformas[i].timer_queda = 30;
+                }
+            }
+        }
+
+
         // --- LOGICA DE ANIMACAO DO JOGADOR ---
         frame_delay_counter++; 
         if (frame_delay_counter >= ANIMATION_SPEED) {
@@ -95,27 +128,27 @@ void update_game() {
 
         // Altura
         if (is_crouching) {
-            altura_atual_jogador = al_get_bitmap_height(player_crouch_image);
-            largura_player_atual = al_get_bitmap_width(player_crouch_image);
+            altura_atual_jogador = al_get_bitmap_height (player_crouch_image);
+            largura_player_atual = al_get_bitmap_width (player_crouch_image);
         }
         else if (!is_on_ground) {
-            altura_atual_jogador = al_get_bitmap_height(player_jumping_frames[current_jump_frame]);
-            largura_player_atual = al_get_bitmap_width(player_jumping_frames[current_jump_frame]);
+            altura_atual_jogador = al_get_bitmap_height (player_jumping_frames[current_jump_frame]);
+            largura_player_atual = al_get_bitmap_width (player_jumping_frames[current_jump_frame]);
         }
         else if (is_running) {
-            altura_atual_jogador = al_get_bitmap_height(player_running_frames[current_run_frame]);
-            largura_player_atual = al_get_bitmap_width(player_running_frames[current_run_frame]);
+            altura_atual_jogador = al_get_bitmap_height (player_running_frames[current_run_frame]);
+            largura_player_atual = al_get_bitmap_width (player_running_frames[current_run_frame]);
         }
         else {
-            altura_atual_jogador = al_get_bitmap_height(player_image);
-            largura_player_atual = al_get_bitmap_width(player_image);
+            altura_atual_jogador = al_get_bitmap_height (player_image);
+            largura_player_atual = al_get_bitmap_width (player_image);
         }
         
         // Ajuste visual do pé
         const int AJUSTE_PE = 5;
         int altura_colisao = altura_atual_jogador - AJUSTE_PE;
 
-        // Assume que está no ar
+        // Assume que está no ar33
         is_on_ground = false; 
 
         // 3. Colisão com o CHÃO DO MUNDO (Limite inferior da tela)
@@ -149,6 +182,22 @@ void update_game() {
                             player_y =  lista_plataformas[i].y - altura_colisao;
                             player_vy = 0;
                             is_on_ground = true;
+
+                            // Ativa quebra de plataforma
+                            if (lista_plataformas[i].quebravel && !lista_plataformas[i].caindo) {
+                                lista_plataformas[i].timer_queda--;
+
+                                if (lista_plataformas[i].timer_queda > 0) {
+                                    // Efeito tremer
+                                    if (lista_plataformas[i].timer_queda % 4 == 0) {
+                                        lista_plataformas[i].x += 2;
+                                    } else if (lista_plataformas[i].timer_queda % 4 == 2) {
+                                        lista_plataformas[i].x -=2;
+                                    }
+                                } else {
+                                    lista_plataformas[i].caindo = true;
+                                }
+                            }
                         }
                     }
                 }

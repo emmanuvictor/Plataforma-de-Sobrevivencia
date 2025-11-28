@@ -35,6 +35,12 @@
 #define BOTAO_LARGURA 200
 #define BOTAO_ALTURA 50
 
+// --- Constante Pausa ---
+#define PAUSE_BOTAO_Y1 100
+#define PAUSE_BOTAO_Y2 150
+#define PAUSE_BOTAO_Y3 200
+#define PAUSE_BOTAO_ALTURA 40
+
 #define BOTAO_X1 ((SCREEN_W / 2) - (BOTAO_LARGURA / 2))
 #define BOTAO_X2 ((SCREEN_W / 2) + (BOTAO_LARGURA / 2))
 #define BOTAO_JOGAR_Y2 (BOTAO_JOGAR_Y1 + BOTAO_ALTURA)
@@ -44,8 +50,9 @@
 enum GAME_STATE {
     STATE_MENU,
     STATE_PLAYING,
-    STATE_TALKING,
-    STATE_GAME_OVER
+    STATE_PAUSE,
+    STATE_GAME_OVER,
+    STATE_TALKING
 };
 
 // Estrutura definição inimigos
@@ -72,14 +79,15 @@ typedef struct {
     int w, h;
     bool ativa;
     ALLEGRO_BITMAP *imagem;
-} Plataforma;
 
-typedef struct {
-    float x, y;
-    int w, h;
-    bool ativa;
-    ALLEGRO_BITMAP *imagem;
-} Escada;
+    bool quebravel;
+    bool caindo;
+    int timer_queda;
+    float vel_y;
+
+    float y_original;
+    int timer_respawn;
+} Plataforma;
 
 extern int estado_do_jogo;
 extern int nivel_atual;
@@ -136,6 +144,5 @@ extern bool is_climbing;
 // --- Variaveis com Vetores ---
 extern Inimigo lista_inimigos[MAX_INIMIGOS];
 extern Plataforma lista_plataformas[MAX_PLATAFORMAS];
-extern Escada lista_escada[MAX_ESCADAS];
 
 #endif

@@ -52,7 +52,6 @@ float camera_x = 0;
 
 Inimigo lista_inimigos[MAX_INIMIGOS];
 Plataforma lista_plataformas[MAX_PLATAFORMAS];
-Escada lista_escada[MAX_ESCADAS];
 
 int player_hp = PLAYER_MAX_HP;
 int invicibility_timer = 0;

@@ -2,5 +2,6 @@
 #define DRAW_H
 
 void draw_game();
+void draw_world();
 
 #endif

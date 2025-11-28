@@ -14,6 +14,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
         mouse_x = evento->mouse.x;
         mouse_y = evento->mouse.y;
 
+        // Logica Menu Principal
         if (estado_do_jogo == STATE_MENU) {
             // Verifica se o mouse está sobre o botão "Jogar"
             if (mouse_x >= BOTAO_X1 && mouse_x <= BOTAO_X2 &&
@@ -30,6 +31,27 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
                 botao_selecionado = 0;
             }
         }
+        // Logica Pause
+        else if (estado_do_jogo == STATE_PAUSE) {
+            if (mouse_x >= BOTAO_X1 && mouse_x <= BOTAO_X2) {
+                
+                // Botao 1: Continuar
+                if (mouse_y >= PAUSE_BOTAO_Y1 && mouse_y <= PAUSE_BOTAO_Y1 + PAUSE_BOTAO_ALTURA) {
+                    botao_selecionado = 1;
+                } 
+                // Botao 2: Voltar Menu
+                else if (mouse_y >= PAUSE_BOTAO_Y2 && mouse_y <= PAUSE_BOTAO_Y2 + PAUSE_BOTAO_ALTURA) {
+                    botao_selecionado = 2;
+                } 
+                // Botao 3: Sair Jogo
+                if (mouse_y >= PAUSE_BOTAO_Y3 && mouse_y <= PAUSE_BOTAO_Y3 + PAUSE_BOTAO_ALTURA) {
+                    botao_selecionado = 3;
+                } 
+            } else {
+                botao_selecionado = 0;
+            }
+
+        }
     }
     
     // --- EVENTO CLIQUE DO MOUSE ---
@@ -37,9 +59,24 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
         if (estado_do_jogo == STATE_MENU) {
             if (botao_selecionado == 1) {               // Clicou em "Jogar"
                 estado_do_jogo = STATE_PLAYING;
-            } else if (botao_selecionado == 2) {        // Clicou em "Sair"
+            } 
+            else if (botao_selecionado == 2) {        // Clicou em "Sair"
                 *running = false;
             }
+        }
+        else if (estado_do_jogo == STATE_PAUSE) {
+            if (botao_selecionado == 1) {
+                estado_do_jogo = STATE_PLAYING;
+            }
+            else if (botao_selecionado == 2) {
+                estado_do_jogo = STATE_MENU;
+                init_game_positions();
+            } 
+            else if (botao_selecionado == 3) {
+                *running = false;
+            }
+
+
         }
     }
 
@@ -70,8 +107,16 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
         // --- LÓGICA DO 'ESC' (depende do estado) ---
         if (evento->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             if (estado_do_jogo == STATE_PLAYING) {
-                estado_do_jogo = STATE_MENU;
-            } else if (estado_do_jogo == STATE_MENU) {
+                estado_do_jogo = STATE_PAUSE;
+                botao_selecionado = 0;
+            } 
+            else if (estado_do_jogo == STATE_PAUSE) {
+                estado_do_jogo = STATE_PLAYING;
+            }
+            else if (estado_do_jogo == STATE_TALKING) {
+                estado_do_jogo = STATE_PLAYING;
+            }
+            else if (estado_do_jogo == STATE_MENU) {
                 *running = false;
             }
         }
