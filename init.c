@@ -1,7 +1,10 @@
 #include "game_state.h"
 
-// Funcao para incializar o Allegro e seus addons
+// ============================================================
+// Função de Inicialização ALLEGRO e Addons
+// ============================================================
 bool init_allegro_systems() {
+    // --- 1. ALLEGRO ---
     if (!al_init()) {
         fprintf (stderr, "Falha ao inicializar o Allegro!\n");
         return false;
@@ -28,13 +31,14 @@ bool init_allegro_systems() {
         return false;
     }
 
-    timer = al_create_timer (1.0/FPS);
+    // --- 2. Variaveis ---
+    timer = al_create_timer (1.0 / FPS);
     if (!timer) {
         fprintf (stderr, "Falha ao criar o timer!\n");
         return false;
     }
 
-    // Centraliza janela no monitor
+    // --- 1. Vetores ---
     ALLEGRO_MONITOR_INFO info;
     if (al_get_monitor_info (0, &info)) {
         int larg_monitor = info.x2 - info.x1;
@@ -71,9 +75,11 @@ bool init_allegro_systems() {
     return true;
 }
 
-// Funcao para carregar todas as imagens e fontes
+// ============================================================
+// Função de Inicialização Imagens e Fontes
+// ============================================================
 bool load_all_assets() {
-    // --- CARREGA IMAGEM DO CAVALEIRO ---
+    // --- 1. CARREGA IMAGEM DO CAVALEIRO ---
     player_image = al_load_bitmap ("imagens/cavaleiro/knight.png");
     if (!player_image) {
         fprintf (stderr, "Falha ao carregar imagem 'knight.png'!\n");
@@ -81,7 +87,7 @@ bool load_all_assets() {
     }
     al_convert_mask_to_alpha (player_image, al_map_rgb (0, 0, 0));
 
-    // --- CARREGA IMAGEM CAVALEIRO AGACHANDO ---
+    // --- 2. CARREGA IMAGEM CAVALEIRO AGACHANDO ---
     player_crouch_image = al_load_bitmap ("imagens/cavaleiro/knight_agachando.png");
     if (!player_crouch_image) {
         fprintf (stderr, "Falha ao carregar imagem 'knight_agachando.png'!\n");
@@ -89,7 +95,7 @@ bool load_all_assets() {
     }
     al_convert_mask_to_alpha (player_crouch_image, al_map_rgb (0, 0, 0));
     
-    // --- CARREGA IMAGEM CAVALEIRO CORRENDO (ANIMACAO) ---
+    // --- 3. CARREGA IMAGEM CAVALEIRO CORRENDO (ANIMACAO) ---
     char nome_arquivo[100];
     for (int i = 0; i < RUN_FRAMES; i++) {
         sprintf (nome_arquivo, "imagens/cavaleiro/knight_correndo%d.png", i + 1);
@@ -102,7 +108,7 @@ bool load_all_assets() {
         al_convert_mask_to_alpha (player_running_frames[i], al_map_rgb (0, 0, 0));
     }
     
-    // --- CARREGA IMAGEM CAVALEIRO PULANDO (ANIMACAO) ---
+    // --- 4. CARREGA IMAGEM CAVALEIRO PULANDO (ANIMACAO) ---
     for (int i = 0; i < JUMP_FRAMES; i++) {
         sprintf (nome_arquivo, "imagens/cavaleiro/knight_pulando%d.png", i + 1);
         
@@ -114,7 +120,7 @@ bool load_all_assets() {
         al_convert_mask_to_alpha (player_jumping_frames[i], al_map_rgb (0, 0, 0));
     }
     
-    // --- CARREGA IMAGEM NPC DORMINDO ---
+    // --- 5. CARREGA IMAGEM NPC DORMINDO ---
     npc_dormindo_image = al_load_bitmap ("imagens/pecho/pecho_dormindo.png");
     if (!npc_dormindo_image) {
         fprintf (stderr, "Falha ao carregar imagem 'pecho_dormindo.png'!\n");
@@ -122,7 +128,7 @@ bool load_all_assets() {
     }
     al_convert_mask_to_alpha (npc_dormindo_image, al_map_rgb (0, 0,0));
 
-    // --- CARREGA IMAGEM DO NPC ---
+    // --- 6. CARREGA IMAGEM DO NPC ---
     npc_image = al_load_bitmap ("imagens/pecho/pecho_acordado.png");
     if (!npc_image) {
         fprintf (stderr, "Falha ao carregar imagem 'pecho_acordado.png'!\n");
@@ -130,11 +136,11 @@ bool load_all_assets() {
     }
     al_convert_mask_to_alpha (npc_image, al_map_rgb (0, 0, 0));
 
-    // --- POSICIONA NPC NO CHÃO ---
+    // --- 6.1 POSICIONA NPC NO CHÃO ---
     npc_x = 1.0;
     npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
 
-    // --- CARREGA IMAGEM DO FANTASMA ---
+    // --- 7. CARREGA IMAGEM DO FANTASMA ---
     char nome_arq_fant[100];
     for (int i = 0; i <  FANTASMA_FRAMES; i++) {
         sprintf (nome_arq_fant, "imagens/inimigos/fantasma/fantasma_andando%d.png", i);
@@ -147,7 +153,7 @@ bool load_all_assets() {
         al_convert_mask_to_alpha (fantasma_frames[i], al_map_rgb (0, 0, 0));
     }
     
-    // --- CARREGA IMAGEM DO CORVO ---
+    // --- 8. CARREGA IMAGEM DO CORVO ---
     char nome_arq_corvo[100];
     for (int i = 0; i <  CORVO_FRAMES; i++) {
         sprintf (nome_arq_corvo, "imagens/inimigos/corvo/corvo_voando%d.png", i);
@@ -160,7 +166,7 @@ bool load_all_assets() {
         al_convert_mask_to_alpha (corvo_frames[i], al_map_rgb (0, 0, 0));
     }
 
-    // --- CARREGA IMAGEM DE FUNDO ---
+    // --- 9. CARREGA IMAGEM DE FUNDO ---
     fundo_imagem = al_load_bitmap ("imagens/fundos/interior-castelo-escuro.png");
     if (!fundo_imagem) {
         fprintf (stderr, "Falha ao carregar imagem 'interior-castelo-fundo.png'!\n");
@@ -170,83 +176,70 @@ bool load_all_assets() {
         return false;
     }
 
-    // --- CARREGA IMAGEM GAME OVER ---
+    // --- 10. CARREGA IMAGEM GAME OVER ---
     game_over_imagem = al_load_bitmap ("imagens/fundos/floresta-gameover.png");
     if (!game_over_imagem) {
         fprintf (stderr, "Falha ao carregar imagem 'floresta-gameover.png'!\n");
         return false;
     }
 
-    // --- CARREGA CHAO ---
+    // --- 11. CARREGA CHAO ---
     chao_imagem = al_load_bitmap ("imagens/plataformas/chao.png");
     if (!chao_imagem) {
         fprintf (stderr, "Falha ao carregar 'chao.png'!\n");
         return false;
     }
 
-    // --- CARREGA IMAGEM DE FUNDO DO MENU ---
-    menu_fundo_imagem = al_load_bitmap ("imagens/fundos_menu/cascata.jpg");
+    // --- 12. CARREGA IMAGEM DE FUNDO DO MENU ---
+    menu_fundo_imagem = al_load_bitmap ("imagens/fundos_menu/paisagem.png");
     if (!menu_fundo_imagem) {
         fprintf (stderr, "Falha ao carregar 'cascata.jpg'!\n");
         return false;
     }
 
-    // --- CARREGA IMAGENS PLATAFORMA ---
+    // --- 13. CARREGA IMAGENS PLATAFORMA ---
     plataforma_imagem = al_load_bitmap ("imagens/plataformas/plataforma-rocha.png");
     if (!plataforma_imagem) {
         fprintf (stderr, "Falha ao carregar 'plataforma-rocha.png'!\n");
     }
-
-    plataforma_madeira_imagem = al_load_bitmap ("imagens/plataformas/plataforma-corda.png");
-    if (!plataforma_madeira_imagem) {
-        fprintf (stderr, "Falha ao carregar 'plataforma-corda.png'!\n");
-    }
-
+    
+    
+    // --- 14. CARREGA IMAGENS PLATAFORMA ROCHA ---
     plataforma_rocha_imagem = al_load_bitmap ("imagens/plataformas/rocha.png");
     if (!plataforma_rocha_imagem) {
         fprintf (stderr, "Falha ao carregar 'rocha.png'!\n");
     }
 
-    // --- CARREGA IMAGEM ESCADA ---
-    escada_imagem = al_load_bitmap ("imagens/objetos/escada.png");
-    if (!escada_imagem) {
-        fprintf (stderr, "Falha ao carregar 'escada.png'!\n");
-    }
-
-    // --- CARREGA IMAGEM PORTA  ---
+    // --- 15. CARREGA IMAGEM PORTA  ---
     porta_imagem = al_load_bitmap ("imagens/objetos/porta.png");
-    if (!porta_imagem) {
-        fprintf (stderr, "Falha ao carregar 'porta.png'!\n");
-        return false;
-    }
 
-    // CARREGA POÇÃO ---
-    pocao_imagem = al_load_bitmap ("imagens/objetos/pc.png");
 
-    // --- DEFINE FONTE MENU ---
+    // --- 16. CARREGA POÇÃO ---
+    pocao_imagem = al_load_bitmap ("imagens/objetos/ursinho.png");
+
+    // --- 17. CARREGA IMAGEM ESPINHO ---
+    espinho_imagem = al_load_bitmap ("imagens/objetos/armadilhas/espinhos.png");
+
+    // --- 18. DEFINE FONTE MENU ---
     font = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32, 0);
     if (!font) {
         fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
         return false;
     }
 
-    // --- DEFINE FONTE DIALOGO ---
+    // --- 19. DEFINE FONTE DIALOGO ---
     font_dialogo = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14, 0);
     if (!font_dialogo) {
         fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
         return false;
     }
     
-    font_debug = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14, 0);
-    if (!font_debug) {
-        fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
-        return false;
-    }
-
     return true; // Deu tudo certo
 }
 
-// Função para criar inimigos
+// ============================================================
+// Função Para Criar Inimigos
+// ============================================================
 void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x, int tipo, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_INIMIGOS; i++) {
         if (!lista_inimigos[i].ativo) {
@@ -276,6 +269,9 @@ void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x
     }
 }
 
+// ============================================================
+// Função Criar Plataformas
+// ============================================================
 void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
         if (!lista_plataformas[i].ativa) {
@@ -309,19 +305,23 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
     }
 }
 
+// ============================================================
+// Função Função Criar Plataformas Quebraveis
+// ============================================================
 void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
         if (!lista_plataformas[i].ativa) {
             lista_plataformas[i].ativa = true;
             lista_plataformas[i].x = x;
             lista_plataformas[i].y = y;
-
             lista_plataformas[i].y_original = y;
+
+            lista_plataformas[i].timer_respawn = 0;
 
             // Logica de queda
             lista_plataformas[i].quebravel = true;
             lista_plataformas[i].caindo = false;
-            lista_plataformas[i].timer_queda = 30;
+            lista_plataformas[i].timer_queda = 15;
             lista_plataformas[i].vel_y = 0;
 
             ALLEGRO_BITMAP *img_usar = (img !=  NULL) ? img : plataforma_imagem;
@@ -340,12 +340,38 @@ void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
     }
 }
 
-// Função para definir posições iniciais
+// ============================================================
+// Função Criar Espinhos
+// ============================================================
+void criar_espinho (float x, float y) {
+    for (int i = 0; i < MAX_ESPINHOS; i++) {
+       if (!lista_espinhos[i].ativa) {
+            lista_espinhos[i].ativa = true;
+            lista_espinhos[i].x = x;
+            lista_espinhos[i].y = y;
+            
+            if (espinho_imagem) {
+                lista_espinhos[i].w = al_get_bitmap_width(espinho_imagem);
+                lista_espinhos[i].h = al_get_bitmap_height(espinho_imagem);
+                lista_espinhos[i].imagem = espinho_imagem;
+            } else {
+                lista_espinhos[i].w = 30; // Tamanho padrão
+                lista_espinhos[i].h = 30;
+                lista_espinhos[i].imagem = NULL;
+            }
+            return; 
+       }
+    }
+}
+
+// ============================================================
+// Função de Inicialização Posições Iniciais
+// ============================================================
 void init_game_positions() {  
-    // --- CONFIGURACAO NIVEL 1 ---
+    // --- 1. CONFIGURACAO NIVEL 1 ---
     tamanho_nivel = 4000;
 
-    // --- POSICAO JOGADOR ---
+    // --- 2. POSICAO JOGADOR ---
     player_x = 100;
 
     if (chao_imagem && player_image) {
@@ -365,63 +391,87 @@ void init_game_positions() {
     is_crouching = false;
     face_direita = true;
 
-    // --- POSICAO NPC (PECHO) ---
+    // --- 3. POSICAO NPC ---
     npc_x = 200;
     npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
     
-    // --- POSICAO PORTA ---
+    // --- 4. POSICAO PORTA ---
     int largura_porta = al_get_bitmap_width (porta_imagem);
-    porta_x = (tamanho_nivel - 100) - largura_porta - 50;
-    porta_y = (SCREEN_H + 50) - al_get_bitmap_height (porta_imagem);
+    porta_x = (tamanho_nivel - 200) - largura_porta - 50;
+    porta_y = (SCREEN_H - 150) - al_get_bitmap_height (porta_imagem);
 
     for (int i = 0; i < MAX_INIMIGOS; i++) {
         lista_inimigos[i].ativo = false;
     }
 
-    // --- CRIA INIMIGOS ---
-    // Fantasmas (tipo 0)
-    criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, 0, fantasma_frames[0]);
-    criar_inimigo (2500, SCREEN_H, -3.0, 2500, tamanho_nivel, 0, fantasma_frames[0]);
-    criar_inimigo (1231, SCREEN_H - 182, 1.0, 1220, 1400, 0, fantasma_frames[0]);
-    criar_inimigo (1650, SCREEN_H, 1.0, 1650, 2000, 0, fantasma_frames[0]);
-    //criar_inimigo (540, SCREEN_H - 40, 1.0, 540, 700, fantasma_frames[0]);
+    // --- 4. CRIA INIMIGOS ---
+    // 4.1 Fantasmas (tipo 0)
+    criar_inimigo (1230, SCREEN_H - 180, 1.0, 1220, 1400, 0, fantasma_frames[0]);
+    criar_inimigo (1565, SCREEN_H, 1.0, 1565, 1950, 0, fantasma_frames[0]);
+    criar_inimigo (1950, SCREEN_H, -3.0, 1565, 1960, 0, fantasma_frames[0]);
+    criar_inimigo (2180, SCREEN_H - 120, 2.0, 2180, 2350, 0, fantasma_frames[0]);
+    criar_inimigo (2500, SCREEN_H, -3.0, 2500, 3300, 0, fantasma_frames[0]);
+    criar_inimigo (3300, SCREEN_H, -3.0, 2800, 3300, 0, fantasma_frames[0]);
     
-    // Corvo (tipo 1)
-    criar_inimigo (1000, SCREEN_H - 150, 3.0, 1000, 1200, 1, corvo_frames[0]);
-    criar_inimigo (2200, SCREEN_H - 150, 3.0, 2200, 2500    , 1, corvo_frames[0]);
+    // 4.2 Corvo (tipo 1)
+    criar_inimigo (2200, SCREEN_H - 175, 3.0, 2200, 2500, 1, corvo_frames[0]);
+    criar_inimigo (2200, SCREEN_H - 20, 2.0, 2140, 2500, 1, corvo_frames[0]);
+    criar_inimigo (2880, SCREEN_H - 115, 2.0, 2880, 3080, 1, corvo_frames[0]);
 
     // Define fundo inicial
     fundo_atual = fundo_imagem;
 
-    //criar_porta (3900, SCREEN_H, porta_imagem);   
+    // --- 5. CRIA ESPINHOS ---
+    // 5.1 Limpa espinhos antigos
+    for (int i=0; i<MAX_ESPINHOS; i++) {
+        lista_espinhos[i].ativa = false;
+    }
 
+    if (fundo_atual == fundo_imagem) {
+        criar_espinho(1100, SCREEN_H - 35);
+        criar_espinho(1200, SCREEN_H - 35);
+        criar_espinho(1300, SCREEN_H - 35);
+        criar_espinho(1400, SCREEN_H - 35);
+        criar_espinho(1980, SCREEN_H - 30);
+    }
+
+    // --- 6. CRIA PLATAFORMAS ---
+    // 6.1 Limpa plataformas antigas
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
         lista_plataformas[i].ativa = false;
     }
 
     if (fundo_atual == fundo_imagem) {
         // Plataforma Pequena
+        criar_plataforma (1035, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1515, SCREEN_H - 80, plataforma_imagem);
         criar_plataforma (1650, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1700, SCREEN_H - 150, plataforma_imagem);
         criar_plataforma (1750, SCREEN_H - 150, plataforma_imagem);
-        criar_plataforma (1800, SCREEN_H - 150, plataforma_imagem);
+        criar_plataforma (1900, SCREEN_H - 250, plataforma_imagem);
         criar_plataforma (1950, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (2050, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (2880, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (2930, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (2980, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (3030, SCREEN_H - 80, plataforma_imagem);
+        criar_plataforma (3460, SCREEN_H - 90, plataforma_imagem);
         
         // Plataforma Rocha
-        criar_plataforma (1230, SCREEN_H - 180, plataforma_rocha_imagem);
-        criar_plataforma (1278, SCREEN_H - 180, plataforma_rocha_imagem);
-        criar_plataforma (1326, SCREEN_H - 180, plataforma_rocha_imagem);
+        criar_plataforma (2200, SCREEN_H - 130, plataforma_rocha_imagem);
+        criar_plataforma (2250, SCREEN_H - 130, plataforma_rocha_imagem);
         criar_plataforma (2300, SCREEN_H - 130, plataforma_rocha_imagem);
-        //criar_plataforma (2300, SCREEN_H - 100, plataforma_rocha_imagem);
-        //criar_plataforma (2300, SCREEN_H - 50, plataforma_rocha_imagem);
-        //criar_plataforma (1700, SCREEN_H - 150, plataforma_madeira_imagem);
+        criar_plataforma (3650, SCREEN_H - 150, plataforma_rocha_imagem);
+        criar_plataforma (3700, SCREEN_H - 150, plataforma_rocha_imagem);
 
-        // Plataforma Quebravel
-        criar_plataforma_quebravel (600, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma_quebravel (1035, SCREEN_H - 80, plataforma_imagem);
+        // Plataforma Rocha Quebravel
+        criar_plataforma_quebravel (1230, SCREEN_H - 180, plataforma_rocha_imagem);
+        criar_plataforma_quebravel (1278, SCREEN_H - 180, plataforma_rocha_imagem);
+        criar_plataforma_quebravel (1325, SCREEN_H - 180, plataforma_rocha_imagem);
 
-
+        // Plataforma Pequena Quebravel
+        criar_plataforma_quebravel (1998, SCREEN_H - 80, plataforma_imagem);
+        
         for (int i = 0; i < MAX_PLATAFORMAS; i++) {
             if (lista_plataformas[i].x == 600 && lista_plataformas[i].y == SCREEN_H - 80) {
                 lista_plataformas[i].quebravel = true;
@@ -430,15 +480,16 @@ void init_game_positions() {
         }
     }
 
-    // --- CONFIGURA POÇÃO ---
-    pocao_x = 1000;
-    pocao_y = SCREEN_H - 150;
+    // --- 7. CONFIGURA POÇÃO ---
+    pocao_x = 1903;
+    pocao_y = SCREEN_H - 305;
     pocao_ativa = true;
     tem_pocao = false;
 }
 
-
-// Função para limpar toda a memória
+// ============================================================
+// Função Limpar Memoria
+// ============================================================
 void shutdown_game() {
     al_destroy_bitmap (player_image);
     al_destroy_bitmap (player_crouch_image);
@@ -484,11 +535,15 @@ void shutdown_game() {
         al_destroy_bitmap (plataforma_madeira_imagem);
     }
     if (plataforma_rocha_imagem) {
-        al_destroy_bitmap (plataforma_madeira_imagem);
+        al_destroy_bitmap (plataforma_rocha_imagem);
     }
     
     if (pocao_imagem) {
         al_destroy_bitmap (pocao_imagem);
+    }
+
+    if (espinho_imagem) {
+        al_destroy_bitmap(espinho_imagem);
     }
 
     al_destroy_font (font);

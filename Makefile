@@ -1,22 +1,29 @@
 # ==========================================
-# Makefile para Jogo com Allegro 5
+# Makefile para Jogo com Allegro 5 (via pkg-config)
 # Especialista C
 # ==========================================
 
-# --- Definições de Compilador e Flags ---
-
-# Compilador a ser utilizado
+# --- Definições de Compilador ---
 CC = gcc
 
-# Flags de compilação:
-# -Wall -Wextra: Ativa avisos (warnings) para ajudar a identificar erros.
-# -g: Adiciona informações de debug (útil para usar com gdb/valgrind).
-CFLAGS = -Wall -Wextra -g
+# --- Configuração do Allegro via pkg-config ---
+# Listamos todos os módulos necessários.
+# Adicionei 'allegro_image-5' e 'allegro_ttf-5' pois seu projeto usa imagens e fontes TTF.
+ALLEGRO_PKGS = allegro-5 allegro_main-5 allegro_font-5 allegro_ttf-5 allegro_image-5 allegro_primitives-5
 
-# Flags do Linker (Bibliotecas):
-# Aqui listamos os módulos do Allegro usados no seu init.c e outros arquivos.
-# -lm: Linka a biblioteca matemática padrão (necessário para fabs, sin, cos, etc).
-LDFLAGS = -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegro_ttf -lm
+# Captura as flags de compilação (cabeçalhos/includes)
+ALLEGRO_CFLAGS := $(shell pkg-config $(ALLEGRO_PKGS) --cflags)
+
+# Captura as bibliotecas para o linker
+ALLEGRO_LIBS := $(shell pkg-config $(ALLEGRO_PKGS) --libs)
+
+# --- Flags Finais ---
+
+# CFLAGS: Avisos + Debug + Flags do Allegro
+CFLAGS = -Wall -Wextra -g $(ALLEGRO_CFLAGS)
+
+# LDFLAGS: Bibliotecas do Allegro + Biblioteca Matemática padrão (-lm)
+LDFLAGS = $(ALLEGRO_LIBS) -lm
 
 # --- Arquivos do Projeto ---
 
@@ -24,7 +31,6 @@ LDFLAGS = -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegr
 TARGET = jogo
 
 # Lista de todos os arquivos fonte (.c)
-# Se você criar novos arquivos, adicione-os aqui.
 SRCS = main.c game_state.c init.c input.c update.c draw.c
 
 # Gera a lista de objetos (.o) automaticamente baseada nos SRCS
@@ -32,32 +38,27 @@ OBJS = $(SRCS:.c=.o)
 
 # --- Regras de Compilação ---
 
-# Regra padrão (o que acontece quando você digita apenas 'make')
+# Regra padrão
 all: $(TARGET)
 
-# Regra de Linkedição: Junta todos os .o para criar o executável
+# Regra de Linkedição
 $(TARGET): $(OBJS)
 	@echo "Linkando o executável: $(TARGET)"
 	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS) $(LDFLAGS)
 	@echo "Compilação concluída com sucesso!"
 
-# Regra de Compilação: Transforma cada .c em um .o
-# $< é o arquivo fonte, $@ é o arquivo objeto
+# Regra de Compilação (Objeto)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # --- Utilitários ---
 
-# Limpa arquivos temporários e o executável
 clean:
-	@echo "Limpando arquivos objetos e executável..."
+	@echo "Limpando arquivos..."
 	rm -f $(OBJS) $(TARGET)
-# No Windows (cmd), substitua a linha acima por: del *.o $(TARGET).exe
 
-# Compila e executa o jogo imediatamente
 run: all
-	@echo "Executando o jogo..."
+	@echo "Executando..."
 	./$(TARGET)
 
-# Evita conflitos com arquivos que possam ter nomes 'all', 'clean' ou 'run'
 .PHONY: all clean run

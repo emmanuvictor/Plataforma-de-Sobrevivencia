@@ -2,19 +2,22 @@
 #include "game_state.h"
 #include "init.h"
 
+// ============================================================
+// Função Decisoes de Interaçoes
+// ============================================================
 void handle_input (ALLEGRO_EVENT *evento, bool *running) {
-    // --- FECHAR A JANELA (X) ---
+    // --- 1. FECHAR A JANELA (X) ---
     if (evento->type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
         *running = false;
     }
 
-    // --- EVENTO MOVIMENTO MOUSE ---
+    // --- 2. EVENTO MOVIMENTO MOUSE ---
     else if (evento->type == ALLEGRO_EVENT_MOUSE_AXES) {
         // Atualiza as coordenadas do mouse
         mouse_x = evento->mouse.x;
         mouse_y = evento->mouse.y;
 
-        // Logica Menu Principal
+        // 2.1. Logica Menu Principal
         if (estado_do_jogo == STATE_MENU) {
             // Verifica se o mouse está sobre o botão "Jogar"
             if (mouse_x >= BOTAO_X1 && mouse_x <= BOTAO_X2 &&
@@ -32,7 +35,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
             }
         }
 
-        // Logica Pause
+        // 2.2.Logica Pause
         else if (estado_do_jogo == STATE_PAUSE) {
             if (mouse_x >= BOTAO_X1 && mouse_x <= BOTAO_X2) {
                 
@@ -54,8 +57,8 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
 
         }
     }
-    
-    // --- EVENTO CLIQUE DO MOUSE ---
+
+    // --- 3. EVENTO CLIQUE DO MOUSE ---
     else if (evento->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN) {
         if (estado_do_jogo == STATE_MENU) {
             if (botao_selecionado == 1) {               // Clicou em "Jogar"
@@ -81,38 +84,42 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
         }
     }
 
-    // --- EVENTO TECLADO ---
+    // --- 4. EVENTO TECLADO ---
     else if (evento->type == ALLEGRO_EVENT_KEY_DOWN) {
         
-        // --- Lógica de Interação (Tecla E) ---
+        // --- 4.1. Lógica de Interação (Tecla E) ---
         if (evento->keyboard.keycode == ALLEGRO_KEY_E) {
             
             // Se estamos JOGANDO, tentamos FALAR ou USAR PORTA
             if (estado_do_jogo == STATE_PLAYING && is_on_ground) {
 
-                // 1. Tenta falar com NPC 
-                // Calcula distância horizontal entre player e npc
-                float dist_npc = fabs (player_x - npc_x);
+                // --- 1. Interação com NPC ---
+                // Calcula centros para precisão
+                float centro_player_x = player_x + (al_get_bitmap_width(player_image) / 2);
+                float centro_npc_x = npc_x + (al_get_bitmap_width(npc_image) / 2);
 
-                if (dist_npc < INTERACT_RANG && nivel_atual == 1) {
+                if (fabs (centro_player_x - centro_npc_x) < INTERACT_RANG && nivel_atual == 1) {
                     estado_do_jogo = STATE_TALKING;
 
-                    // --- LOGICA QUEST ---
                     if (tem_pocao) {
-                        dialogo_atual = "Oh! Voce me trouxe um chocolate!";
+                        dialogo_atual = "Oh! Voce conseguiu acha-lo!!";
                         player_hp = PLAYER_MAX_HP;
                         tem_pocao = false;
                     }
-                    else if (player_hp == PLAYER_MAX_HP) {
-                         dialogo_atual = "Estou me sentindo otimo agora, obrigado!";
+                    else if (!tem_pocao && player_hp == PLAYER_MAX_HP) {
+                        dialogo_atual = "Perdi meu companheiro... consegue encontra-lo??";
                     }
-                    else {
-                        dialogo_atual = "Estou doente... preciso da pocao azul que esta na floresta.";
+                    else if (player_hp == PLAYER_MAX_HP || estado_do_jogo == STATE_TALKING) {
+                         dialogo_atual = "Estou me sentindo otimo agora, obrigado!";
                     }
                 }
 
-                float dist_porta = fabs (player_x - porta_x);
-                if (dist_porta < 50.0) {
+                // --- 2. Interação com Porta (Vitória) ---
+                // Calcula centro da porta
+                float centro_porta_x = porta_x + (al_get_bitmap_width(porta_imagem) / 2);
+                
+                // Aumentei a tolerância para 80 pixels e uso a distância entre centros
+                if (fabs (centro_player_x - centro_porta_x) < 80.0) {
                     estado_do_jogo = STATE_VICTORY;
                 }
             }
@@ -122,7 +129,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
             }
         }
 
-        // --- LÓGICA DO 'ESC' (depende do estado) ---
+        // --- 5. LÓGICA DO 'ESC' (depende do estado) ---
         if (evento->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             if (estado_do_jogo == STATE_PLAYING) {
                 estado_do_jogo = STATE_PAUSE;
@@ -139,7 +146,7 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
             }
         }
 
-        // --- LÓGICA DO 'ENTER' ---
+        // --- 6. LÓGICA DO 'ENTER' ---
         if (evento->keyboard.keycode == ALLEGRO_KEY_ENTER) {
             if (estado_do_jogo == STATE_MENU) {
                 init_game_positions();

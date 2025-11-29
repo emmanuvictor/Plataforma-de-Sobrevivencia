@@ -91,7 +91,28 @@ void draw_world() {
         }
     }
 
-    // 8. DESENHA O JOGADOR
+    // 8. DESENHA ESPINHOS
+    for (int i = 0; i < MAX_ESPINHOS; i++) {
+        if (lista_espinhos[i].ativa) {
+            if (lista_espinhos[i].imagem) {
+                al_draw_bitmap(lista_espinhos[i].imagem, 
+                               lista_espinhos[i].x - camera_x, 
+                               lista_espinhos[i].y, 0);
+            } else {
+                // Se não tiver imagem, desenha triângulos vermelhos
+                float x1 = lista_espinhos[i].x - camera_x;
+                float y1 = lista_espinhos[i].y + lista_espinhos[i].h;
+                float x2 = x1 + (lista_espinhos[i].w / 2);
+                float y2 = lista_espinhos[i].y; // Ponta
+                float x3 = x1 + lista_espinhos[i].w;
+                float y3 = y1;
+                
+                al_draw_filled_triangle(x1, y1, x2, y2, x3, y3, al_map_rgb(255, 0, 0));
+            }
+        }
+    }
+
+    // 9. DESENHA O JOGADOR
     if (player_image) {
         // Lógica de piscar quando invencível (apenas desenha se par ou se timer for 0)
         bool draw_player = true;
@@ -127,7 +148,7 @@ void draw_world() {
 }
 
 // ============================================================
-// FUNÇÃO PRINCIPAL: Gerencia os estados e a UI
+// FUNÇÃO PRINCIPAL: Gerencia os estados e a Interface
 // ============================================================
 void draw_game() {
     // Limpa a tela (Fundo preto base)
@@ -141,7 +162,7 @@ void draw_game() {
         draw_world();
     }
 
-    // Agora desenhamos a Interface (UI) por cima
+    // Agora desenhamos a Interface por cima
     switch (estado_do_jogo) {
         case STATE_MENU:
             if (menu_fundo_imagem) {
@@ -178,7 +199,6 @@ void draw_game() {
             break;
 
         case STATE_PAUSE:
-            // Nota: Para isso funcionar, al_set_blender deve estar configurado no main.c
             al_draw_filled_rectangle(0, 0, SCREEN_W, SCREEN_H, al_map_rgba(0, 0, 0, 150));
 
             // Menu de Pause
@@ -189,7 +209,6 @@ void draw_game() {
             ALLEGRO_COLOR cor_sair_p  = (botao_selecionado == 3) ? al_map_rgb(200, 150, 150) : al_map_rgb(100, 100, 100);
             ALLEGRO_COLOR txt_col     = al_map_rgb(255, 255, 255);
 
-            // Certifique-se de ter definido PAUSE_BOTAO_* no game_state.h conforme instruções anteriores
             al_draw_filled_rectangle(BOTAO_X1, PAUSE_BOTAO_Y1, BOTAO_X2, PAUSE_BOTAO_Y1 + PAUSE_BOTAO_ALTURA, cor_retomar);
             al_draw_text(font_dialogo, txt_col, SCREEN_W / 2, PAUSE_BOTAO_Y1 + 10, ALLEGRO_ALIGN_CENTER, "Continuar");
 
@@ -222,8 +241,8 @@ void draw_game() {
                         SCREEN_W / 2, SCREEN_H / 2 - 50,
                         ALLEGRO_ALIGN_CENTER, "VOCE VENCEU!");
             // 3. Subtitulo            
-            al_draw_text (font_dialogo, al_map_rgb (255, 255, 255), 
-                        SCREEN_W / 2, SCREEN_H / 2 - 50,
+            al_draw_text (font_dialogo, al_map_rgb (0, 0, 0), 
+                        SCREEN_W / 2, SCREEN_H / 2 - 80,
                         ALLEGRO_ALIGN_CENTER, "Parabens! Voce escapou do castelo.");
             // 4. Instrução para sair                        
             al_draw_text (font_dialogo, al_map_rgb (150, 150, 150), 
@@ -231,15 +250,6 @@ void draw_game() {
                         ALLEGRO_ALIGN_CENTER, "Pressione ENTER para voltar ao Menu.");
             break;
     }
-
-    // --- DEBUG ---
-    float mouse_mundo_x = mouse_x + camera_x;
-    float mouse_mundo_y = mouse_y;
-    char texto_debug[100];
-    sprintf(texto_debug, "Estado: %d | Mouse: %d | Mundo: %.0f, %.0f | FPS: %.0f", 
-            estado_do_jogo, mouse_y, mouse_mundo_x, mouse_mundo_y, 1.0 / FPS);
-    
-    al_draw_text(font_debug, al_map_rgb(255, 255, 0), 10, 0, 0, texto_debug);
 
     al_flip_display();
 }
