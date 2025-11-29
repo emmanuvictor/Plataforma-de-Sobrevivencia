@@ -353,8 +353,8 @@ void init_game_positions() {
     
     // --- POSICAO PORTA ---
     int largura_porta = al_get_bitmap_width (porta_imagem);
-    porta_x = (tamanho_nivel - 300) - largura_porta - 50;
-    porta_y = (SCREEN_H + 30) - al_get_bitmap_height (porta_imagem);
+    porta_x = (tamanho_nivel - 100) - largura_porta - 50;
+    porta_y = (SCREEN_H + 50) - al_get_bitmap_height (porta_imagem);
 
     // --- CRIA INIMIGOS ---
     criar_inimigo (2300, SCREEN_H, -2.0, 2300, tamanho_nivel, fantasma_frames[0]);
