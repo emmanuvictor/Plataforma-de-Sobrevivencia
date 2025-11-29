@@ -26,6 +26,7 @@
 #define INVINCIBILITY_DURATION 30
 #define MAX_INIMIGOS 50
 #define FANTASMA_FRAMES 6
+#define CORVO_FRAMES 2
 #define MAX_PLATAFORMAS 20
 #define MAX_ESCADAS 10
 
@@ -111,6 +112,8 @@ extern ALLEGRO_BITMAP *npc_image;
 extern ALLEGRO_BITMAP *npc_dormindo_image;
 extern ALLEGRO_BITMAP *fantasma_image;
 extern ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
+extern ALLEGRO_BITMAP *corvo_image;
+extern ALLEGRO_BITMAP *corvo_frames[CORVO_FRAMES];
 extern ALLEGRO_BITMAP *fundo_imagem;
 extern ALLEGRO_BITMAP *fundo_atual;
 extern ALLEGRO_BITMAP *porta_imagem;
@@ -121,6 +124,7 @@ extern ALLEGRO_BITMAP *plataforma_madeira_imagem;
 extern ALLEGRO_BITMAP *plataforma_rocha_imagem;
 extern ALLEGRO_BITMAP *chao_imagem;
 extern ALLEGRO_BITMAP *escada_imagem;
+extern ALLEGRO_BITMAP *pocao_imagem;
 
 // --- Variaveis Globais do Jogo ---
 extern const char *dialogo_atual;
@@ -135,12 +139,15 @@ extern int frame_delay_counter;
 extern float player_x, player_y, player_vy;
 extern float npc_x, npc_y, fantasma_x, fantasma_y, porta_x, porta_y;
 extern float camera_x;
+extern float pocao_x, pocao_y;
 
 extern bool face_direita;
 extern bool is_on_ground;
 extern bool is_crouching;
 extern bool is_running;
 extern bool is_climbing;
+extern bool tem_pocao;
+extern bool pocao_ativa;
 
 // --- Variaveis com Vetores ---
 extern Inimigo lista_inimigos[MAX_INIMIGOS];

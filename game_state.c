@@ -21,6 +21,8 @@ ALLEGRO_BITMAP *npc_image = NULL;
 ALLEGRO_BITMAP *npc_dormindo_image = NULL;
 ALLEGRO_BITMAP *fantasma_image = NULL;
 ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
+ALLEGRO_BITMAP *corvo_image = NULL;
+ALLEGRO_BITMAP *corvo_frames[CORVO_FRAMES];
 ALLEGRO_BITMAP *fundo_imagem = NULL;
 ALLEGRO_BITMAP *fundo_atual = NULL;
 ALLEGRO_BITMAP *porta_imagem = NULL;
@@ -31,9 +33,10 @@ ALLEGRO_BITMAP *plataforma_madeira_imagem = NULL;
 ALLEGRO_BITMAP *plataforma_rocha_imagem = NULL;
 ALLEGRO_BITMAP *chao_imagem = NULL; 
 ALLEGRO_BITMAP *escada_imagem = NULL;
+ALLEGRO_BITMAP *pocao_imagem = NULL;
 
 // --- Variaveis de Jogo ---
-const char *dialogo_atual = "";
+const char *dialogo_atual =  "";
 
 int mouse_x = 0;
 int mouse_y = 0;
@@ -49,6 +52,8 @@ float npc_y = SCREEN_H / 2.0;
 float porta_x = 0;
 float porta_y = 0;
 float camera_x = 0;
+float pocao_x = 0;
+float pocao_y = 0;
 
 Inimigo lista_inimigos[MAX_INIMIGOS];
 Plataforma lista_plataformas[MAX_PLATAFORMAS];
@@ -61,6 +66,8 @@ bool is_on_ground = false;
 bool is_crouching = false;
 bool is_running = false;
 bool is_climbing = false;
+bool tem_pocao = false;
+bool pocao_ativa = true;
 
 int current_run_frame = 0;
 int current_jump_frame = 0;

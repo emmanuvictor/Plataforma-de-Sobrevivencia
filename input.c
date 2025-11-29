@@ -96,7 +96,19 @@ void handle_input (ALLEGRO_EVENT *evento, bool *running) {
 
                 if (dist_npc < INTERACT_RANG && nivel_atual == 1) {
                     estado_do_jogo = STATE_TALKING;
-                    dialogo_atual = "meow, meow meow... (Ola, meu nome eh Pecho Nego...)";
+
+                    // --- LOGICA QUEST ---
+                    if (tem_pocao) {
+                        dialogo_atual = "Oh! Voce me trouxe um chocolate!";
+                        player_hp = PLAYER_MAX_HP;
+                        tem_pocao = false;
+                    }
+                    else if (player_hp == PLAYER_MAX_HP) {
+                         dialogo_atual = "Estou me sentindo otimo agora, obrigado!";
+                    }
+                    else {
+                        dialogo_atual = "Estou doente... preciso da pocao azul que esta na floresta.";
+                    }
                 }
 
                 float dist_porta = fabs (player_x - porta_x);

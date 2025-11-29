@@ -78,7 +78,20 @@ void draw_world() {
         }
     }
 
-    // 7. DESENHA O JOGADOR
+    // 7. DESENHA POCAO
+    if (pocao_ativa) {
+        if (pocao_imagem) {
+            //al_set_blender (ALLEGRO_ADD, ALLEGRO_ONE, ALLEGRO_ZERO);
+            al_draw_bitmap (pocao_imagem, pocao_x - camera_x, pocao_y, 0);
+            //al_set_blender (ALLEGRO_ADD, ALLEGRO_ALPHA, ALLEGRO_INVERSE_ALPHA);
+        } else {
+            al_draw_filled_rectangle (pocao_x - camera_x, pocao_y,
+                                     pocao_x - camera_x + 20, pocao_y + 20,
+                                     al_map_rgb (255, 0, 255));
+        }
+    }
+
+    // 8. DESENHA O JOGADOR
     if (player_image) {
         // Lógica de piscar quando invencível (apenas desenha se par ou se timer for 0)
         bool draw_player = true;

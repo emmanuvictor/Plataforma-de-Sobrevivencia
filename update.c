@@ -262,14 +262,24 @@ void update_game() {
 
                     // --- Animação Inimigo ---
                     lista_inimigos[i].anim_timer++;
+
+                    int max_frames = (lista_inimigos[i].tipo == 0) ? FANTASMA_FRAMES : CORVO_FRAMES;
+
                     if (lista_inimigos[i].anim_timer >= 10) {
                         lista_inimigos[i].anim_timer = 0;
                         lista_inimigos[i].anim_frame++;
-                        if (lista_inimigos[i].anim_frame >= FANTASMA_FRAMES) {
+                        if (lista_inimigos[i].anim_frame >= max_frames) {
                             lista_inimigos[i].anim_frame = 0;
                         }
                     }
-                    lista_inimigos[i].imagem = fantasma_frames[lista_inimigos[i].anim_frame];
+
+                    // ATUALIZA COM FRAME CORRETO
+                    if (lista_inimigos[i].tipo == 0) {
+                        lista_inimigos[i].imagem = fantasma_frames[lista_inimigos[i].anim_frame];
+                    }
+                    else if (lista_inimigos[i].tipo == 1) {
+                        lista_inimigos[i].imagem = corvo_frames[lista_inimigos[i].anim_frame];
+                    }
 
                     // --- COLISAO (JOGADOR X INIMIGO) ---
                     const int PAD_X = 90;
@@ -308,5 +318,25 @@ void update_game() {
                 }
             }         
         }
+
+        // ============================================================
+        // COLETAR CHOCOLATE
+        // ============================================================      
+        if (pocao_ativa) {
+            int w_pocao = pocao_imagem ? al_get_bitmap_width (pocao_imagem) : 20;
+            int h_pocao = pocao_imagem ? al_get_bitmap_height (pocao_imagem) : 20;
+
+            const int MARGEM = 70;
+
+            // Verifica colisão
+            if (player_x < (pocao_x + w_pocao) - MARGEM &&    // Lado Direito da Poção (menos margem)
+                player_x + largura_player_atual > pocao_x + MARGEM && // Lado Esquerdo da Poção (mais margem)
+                player_y < (pocao_y + h_pocao) - MARGEM &&    // Fundo da Poção
+                player_y + altura_atual_jogador > pocao_y + MARGEM)   // Topo da Poção
+            {
+                pocao_ativa = false;
+                tem_pocao = true;
+            }
+        }  
     }
 }
