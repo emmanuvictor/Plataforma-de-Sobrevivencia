@@ -3,15 +3,15 @@
 # Especialista C
 # ==========================================
 
-# --- Definições de Compilador ---
+# --- Definicoes de Compilador ---
 CC = gcc
 
-# --- Configuração do Allegro via pkg-config ---
-# Listamos todos os módulos necessários.
+# --- Configuracao do Allegro via pkg-config ---
+# Listamos todos os modulos necessarios.
 # Adicionei 'allegro_image-5' e 'allegro_ttf-5' pois seu projeto usa imagens e fontes TTF.
-ALLEGRO_PKGS = allegro-5 allegro_main-5 allegro_font-5 allegro_ttf-5 allegro_image-5 allegro_primitives-5
+ALLEGRO_PKGS = allegro-5 allegro_main-5 allegro_font-5 allegro_ttf-5 allegro_image-5 allegro_primitives-5 allegro_audio-5 allegro_acodec-5
 
-# Captura as flags de compilação (cabeçalhos/includes)
+# Captura as flags de compilacao (cabecalhos/includes)
 ALLEGRO_CFLAGS := $(shell pkg-config $(ALLEGRO_PKGS) --cflags)
 
 # Captura as bibliotecas para o linker
@@ -20,45 +20,67 @@ ALLEGRO_LIBS := $(shell pkg-config $(ALLEGRO_PKGS) --libs)
 # --- Flags Finais ---
 
 # CFLAGS: Avisos + Debug + Flags do Allegro
-CFLAGS = -Wall -Wextra -g $(ALLEGRO_CFLAGS)
+# -MMD -MP: gera arquivos .d para recompilar quando um .h mudar
+CFLAGS = -Wall -Wextra -g -MMD -MP $(ALLEGRO_CFLAGS)
 
-# LDFLAGS: Bibliotecas do Allegro + Biblioteca Matemática padrão (-lm)
+# LDFLAGS: Bibliotecas do Allegro + Biblioteca Matematica padrao (-lm)
 LDFLAGS = $(ALLEGRO_LIBS) -lm
 
 # --- Arquivos do Projeto ---
 
-# Nome do executável final
+# Nome do executavel final
 TARGET = jogo
 
+# Pastas do codigo-fonte e dos arquivos intermediarios (.o/.d)
+SRC_DIR = src
+BUILD_DIR = build
+
 # Lista de todos os arquivos fonte (.c)
-SRCS = main.c game_state.c init.c input.c update.c draw.c
+SRCS = $(addprefix $(SRC_DIR)/, main.c game_state.c init.c input.c update.c draw.c audio.c fase.c)
 
 # Gera a lista de objetos (.o) automaticamente baseada nos SRCS
-OBJS = $(SRCS:.c=.o)
+OBJS = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
+DEPS = $(OBJS:.o=.d)
 
-# --- Regras de Compilação ---
+# Gerador de sons (ferramenta separada, nao faz parte do jogo)
+GERADOR_SONS = ferramentas/gerar_sons
 
-# Regra padrão
+# --- Regras de Compilacao ---
+
+# Regra padrao
 all: $(TARGET)
 
-# Regra de Linkedição
+# Regra de Linkedicao
 $(TARGET): $(OBJS)
-	@echo "Linkando o executável: $(TARGET)"
+	@echo "Linkando o executavel: $(TARGET)"
 	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS) $(LDFLAGS)
-	@echo "Compilação concluída com sucesso!"
+	@echo "Compilacao concluida com sucesso!"
 
-# Regra de Compilação (Objeto)
-%.o: %.c
+# Regra de Compilacao (Objeto)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# --- Utilitários ---
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+# --- Utilitarios ---
 
 clean:
 	@echo "Limpando arquivos..."
-	rm -f $(OBJS) $(TARGET)
+	rm -rf $(BUILD_DIR) $(TARGET) $(TARGET).exe $(GERADOR_SONS) $(GERADOR_SONS).exe
 
 run: all
 	@echo "Executando..."
 	./$(TARGET)
 
-.PHONY: all clean run
+# Regera os arquivos .wav da pasta 'sons/' (so precisa rodar se mudar o gerador)
+sons: $(GERADOR_SONS)
+	mkdir -p sons
+	./$(GERADOR_SONS)
+
+$(GERADOR_SONS): ferramentas/gerar_sons.c
+	$(CC) -Wall -Wextra -O2 -o $@ $< -lm
+
+.PHONY: all clean run sons
+
+-include $(DEPS)

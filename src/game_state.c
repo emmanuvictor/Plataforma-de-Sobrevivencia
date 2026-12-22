@@ -1,11 +1,12 @@
 #include "game_state.h"
 
 // --- Estados de Jogo ---
-int estado_do_jogo = STATE_PLAYING;
+int estado_do_jogo = STATE_MENU;
+int estado_antes_opcoes = STATE_MENU;
 int nivel_atual = 1;
 
 // ============================================================
-// Inicialização ponteiros ALLEGRO
+// Inicializacao ponteiros ALLEGRO
 // ============================================================
 ALLEGRO_DISPLAY *janela = NULL;
 ALLEGRO_EVENT_QUEUE *fila_eventos = NULL;
@@ -15,7 +16,7 @@ ALLEGRO_FONT *font_dialogo = NULL;
 ALLEGRO_FONT *font_debug = NULL;
 
 // ============================================================
-// Inicialização Bitmaps
+// Inicializacao Bitmaps
 // ============================================================
 
 // --- 1. Personagem Principal ---
@@ -53,7 +54,7 @@ ALLEGRO_BITMAP *fantasma_frames[FANTASMA_FRAMES];
 ALLEGRO_BITMAP *corvo_frames[CORVO_FRAMES];
 
 // ============================================================
-// Inicialização de Variaveis do Jogo
+// Inicializacao de Variaveis do Jogo
 // ============================================================
 // --- 1. Dialogo ---
 const char *dialogo_atual =  "";        
@@ -66,7 +67,7 @@ int botao_selecionado = 0;
 // --- 3. Tam Nv ---
 int tamanho_nivel = 0;
 
-// --- 4. Inicialização ---
+// --- 4. Inicializacao ---
 float player_x = SCREEN_W / 2.0;
 float player_y = SCREEN_H / 2.0;
 float player_vy = 0;
@@ -82,22 +83,43 @@ float pocao_y = 0;
 Inimigo lista_inimigos[MAX_INIMIGOS];
 Plataforma lista_plataformas[MAX_PLATAFORMAS];
 Espinho lista_espinhos[MAX_ESPINHOS];
+Checkpoint lista_checkpoints[MAX_CHECKPOINTS];
+int total_checkpoints = 0;
+int checkpoint_atual = -1;
+
+// --- 5.1 Mensagem do HUD ---
+const char *mensagem_hud = "";
+int mensagem_timer = 0;
 
 // --- 6. Vida ---
 int player_hp = PLAYER_MAX_HP;
 int invicibility_timer = 0;
 
-// --- 7. Inicialização de Movimento ---
+// --- 6.1 Efeitos Visuais ---
+int dano_flash_timer = 0;
+int shake_timer = 0;
+float fade_alpha = 0;
+
+// --- 7. Inicializacao de Movimento ---
 bool face_direita = true;
 bool is_on_ground = false;
 bool is_crouching = false;
 bool is_running = false;
 bool is_climbing = false;
+bool pulo_segurado = false;     // Tecla de pulo estava apertada no quadro anterior
+bool pulo_cortavel = false;     // Pulo atual pode ser encurtado ao soltar a tecla
 bool tem_pocao = false;
 bool pocao_ativa = true;
+bool companheiro_entregue = false;
+bool tem_npc = false;
+bool tem_porta = false;
 
 
 // --- 8. Sprites ---
 int current_run_frame = 0;
 int current_jump_frame = 0;
 int frame_delay_counter = 0;
+
+// --- 9. Controle do Pulo ---
+int coyote_timer = 0;
+int buffer_pulo_timer = 0;

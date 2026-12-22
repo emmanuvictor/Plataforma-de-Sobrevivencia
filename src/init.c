@@ -1,7 +1,9 @@
 #include "game_state.h"
+#include "audio.h"
+#include "fase.h"
 
 // ============================================================
-// Função de Inicialização ALLEGRO e Addons
+// Funcao de Inicializacao ALLEGRO e Addons
 // ============================================================
 bool init_allegro_systems() {
     // --- 1. ALLEGRO ---
@@ -30,6 +32,9 @@ bool init_allegro_systems() {
         fprintf (stderr, "Falha ao inicializar o mouse!\n");
         return false;
     }
+
+    // Audio e opcional: se falhar, o jogo segue sem som
+    init_audio();
 
     // --- 2. Variaveis ---
     timer = al_create_timer (1.0 / FPS);
@@ -76,7 +81,7 @@ bool init_allegro_systems() {
 }
 
 // ============================================================
-// Função de Inicialização Imagens e Fontes
+// Funcao de Inicializacao Imagens e Fontes
 // ============================================================
 bool load_all_assets() {
     // --- 1. CARREGA IMAGEM DO CAVALEIRO ---
@@ -136,7 +141,7 @@ bool load_all_assets() {
     }
     al_convert_mask_to_alpha (npc_image, al_map_rgb (0, 0, 0));
 
-    // --- 6.1 POSICIONA NPC NO CHÃO ---
+    // --- 6.1 POSICIONA NPC NO CHAO ---
     npc_x = 1.0;
     npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
 
@@ -170,10 +175,7 @@ bool load_all_assets() {
     fundo_imagem = al_load_bitmap ("imagens/fundos/interior-castelo-escuro.png");
     if (!fundo_imagem) {
         fprintf (stderr, "Falha ao carregar imagem 'interior-castelo-fundo.png'!\n");
-        al_destroy_bitmap (player_image);
-        al_destroy_display (janela);
-        al_destroy_timer (timer);
-        return false;
+        return false; // shutdown_game() libera o resto
     }
 
     // --- 10. CARREGA IMAGEM GAME OVER ---
@@ -214,7 +216,7 @@ bool load_all_assets() {
     porta_imagem = al_load_bitmap ("imagens/objetos/porta.png");
 
 
-    // --- 16. CARREGA POÇÃO ---
+    // --- 16. CARREGA POCAO ---
     pocao_imagem = al_load_bitmap ("imagens/objetos/ursinho.png");
 
     // --- 17. CARREGA IMAGEM ESPINHO ---
@@ -222,6 +224,7 @@ bool load_all_assets() {
 
     // --- 18. DEFINE FONTE MENU ---
     font = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32, 0);
+    if (!font) font = al_load_font ("C:/Windows/Fonts/consola.ttf", 32, 0); // fallback Windows
     if (!font) {
         fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
         return false;
@@ -229,16 +232,20 @@ bool load_all_assets() {
 
     // --- 19. DEFINE FONTE DIALOGO ---
     font_dialogo = al_load_font ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14, 0);
+    if (!font_dialogo) font_dialogo = al_load_font ("C:/Windows/Fonts/consola.ttf", 14, 0); // fallback Windows
     if (!font_dialogo) {
         fprintf (stderr, "Falha ao carregar 'DejaVuSansMono.ttf'!\n");
         return false;
     }
-    
+
+    // --- 20. CARREGA SONS E MUSICAS ---
+    load_audio_assets();
+
     return true; // Deu tudo certo
 }
 
 // ============================================================
-// Função Para Criar Inimigos
+// Funcao Para Criar Inimigos
 // ============================================================
 void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x, int tipo, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_INIMIGOS; i++) {
@@ -270,7 +277,7 @@ void criar_inimigo (float x, float y, float velocidade, float min_x, float max_x
 }
 
 // ============================================================
-// Função Criar Plataformas
+// Funcao Criar Plataformas
 // ============================================================
 void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
@@ -294,7 +301,7 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
                 lista_plataformas[i].h = al_get_bitmap_height (img_usar);
                 lista_plataformas[i].imagem = img_usar;
             } else {
-                // Tamanho padrão se não tiver imagem
+                // Tamanho padrao se nao tiver imagem
                 lista_plataformas[i].w = 100; 
                 lista_plataformas[i].h = 20;
                 lista_plataformas[i].imagem = NULL;
@@ -306,7 +313,7 @@ void criar_plataforma (float x, float y, ALLEGRO_BITMAP *img) {
 }
 
 // ============================================================
-// Função Função Criar Plataformas Quebraveis
+// Funcao Funcao Criar Plataformas Quebraveis
 // ============================================================
 void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
     for (int i = 0; i < MAX_PLATAFORMAS; i++) {
@@ -321,7 +328,7 @@ void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
             // Logica de queda
             lista_plataformas[i].quebravel = true;
             lista_plataformas[i].caindo = false;
-            lista_plataformas[i].timer_queda = 15;
+            lista_plataformas[i].timer_queda = FRAMES (15);
             lista_plataformas[i].vel_y = 0;
 
             ALLEGRO_BITMAP *img_usar = (img !=  NULL) ? img : plataforma_imagem;
@@ -341,7 +348,7 @@ void criar_plataforma_quebravel (float x, float y, ALLEGRO_BITMAP *img) {
 }
 
 // ============================================================
-// Função Criar Espinhos
+// Funcao Criar Espinhos
 // ============================================================
 void criar_espinho (float x, float y) {
     for (int i = 0; i < MAX_ESPINHOS; i++) {
@@ -355,7 +362,7 @@ void criar_espinho (float x, float y) {
                 lista_espinhos[i].h = al_get_bitmap_height(espinho_imagem);
                 lista_espinhos[i].imagem = espinho_imagem;
             } else {
-                lista_espinhos[i].w = 30; // Tamanho padrão
+                lista_espinhos[i].w = 30; // Tamanho padrao
                 lista_espinhos[i].h = 30;
                 lista_espinhos[i].imagem = NULL;
             }
@@ -365,13 +372,21 @@ void criar_espinho (float x, float y) {
 }
 
 // ============================================================
-// Função de Inicialização Posições Iniciais
+// Funcao Criar Checkpoint (em ordem crescente de X)
 // ============================================================
-void init_game_positions() {  
-    // --- 1. CONFIGURACAO NIVEL 1 ---
-    tamanho_nivel = 4000;
+void criar_checkpoint (float x) {
+    if (total_checkpoints < MAX_CHECKPOINTS) {
+        lista_checkpoints[total_checkpoints].x = x;
+        lista_checkpoints[total_checkpoints].ativo = false;
+        total_checkpoints++;
+    }
+}
 
-    // --- 2. POSICAO JOGADOR ---
+// ============================================================
+// Funcao de Inicializacao Posicoes Iniciais
+// ============================================================
+bool init_game_positions() {
+    // --- 1. POSICAO JOGADOR (x padrao; a fase pode mudar com 'jogador') ---
     player_x = 100;
 
     if (chao_imagem && player_image) {
@@ -382,115 +397,90 @@ void init_game_positions() {
         player_y = 250;
     }
 
-    // Começou no chão
+    // Comecou no chao
     is_on_ground = true; 
     player_vy = 0;
     
-    // Zera variáveis de controle
+    // Zera variaveis de controle
     is_running = false;
     is_crouching = false;
     face_direita = true;
 
-    // --- 3. POSICAO NPC ---
-    npc_x = 200;
-    npc_y = SCREEN_H - al_get_bitmap_height (npc_dormindo_image) + 40;
-    
-    // --- 4. POSICAO PORTA ---
-    int largura_porta = al_get_bitmap_width (porta_imagem);
-    porta_x = (tamanho_nivel - 200) - largura_porta - 50;
-    porta_y = (SCREEN_H - 150) - al_get_bitmap_height (porta_imagem);
+    // Zera vida, invencibilidade, animacao e camera
+    player_hp = PLAYER_MAX_HP;
+    invicibility_timer = 0;
+    dano_flash_timer = 0;
+    shake_timer = 0;
+    current_run_frame = 0;
+    current_jump_frame = 0;
+    frame_delay_counter = 0;
+    camera_x = 0;
 
-    for (int i = 0; i < MAX_INIMIGOS; i++) {
-        lista_inimigos[i].ativo = false;
-    }
+    // Zera controle do pulo
+    coyote_timer = 0;
+    buffer_pulo_timer = 0;
+    pulo_segurado = false;
+    pulo_cortavel = false;
 
-    // --- 4. CRIA INIMIGOS ---
-    // 4.1 Fantasmas (tipo 0)
-    criar_inimigo (1230, SCREEN_H - 180, 1.0, 1220, 1400, 0, fantasma_frames[0]);
-    criar_inimigo (1565, SCREEN_H, 1.0, 1565, 1950, 0, fantasma_frames[0]);
-    criar_inimigo (1950, SCREEN_H, -3.0, 1565, 1960, 0, fantasma_frames[0]);
-    criar_inimigo (2180, SCREEN_H - 120, 2.0, 2180, 2350, 0, fantasma_frames[0]);
-    criar_inimigo (2500, SCREEN_H, -3.0, 2500, 3300, 0, fantasma_frames[0]);
-    criar_inimigo (3300, SCREEN_H, -3.0, 2800, 3300, 0, fantasma_frames[0]);
-    
-    // 4.2 Corvo (tipo 1)
-    criar_inimigo (2200, SCREEN_H - 175, 3.0, 2200, 2500, 1, corvo_frames[0]);
-    criar_inimigo (2200, SCREEN_H - 20, 2.0, 2140, 2500, 1, corvo_frames[0]);
-    criar_inimigo (2880, SCREEN_H - 115, 2.0, 2880, 3080, 1, corvo_frames[0]);
-
-    // Define fundo inicial
-    fundo_atual = fundo_imagem;
-
-    // --- 5. CRIA ESPINHOS ---
-    // 5.1 Limpa espinhos antigos
-    for (int i=0; i<MAX_ESPINHOS; i++) {
-        lista_espinhos[i].ativa = false;
-    }
-
-    if (fundo_atual == fundo_imagem) {
-        criar_espinho(1100, SCREEN_H - 35);
-        criar_espinho(1200, SCREEN_H - 35);
-        criar_espinho(1300, SCREEN_H - 35);
-        criar_espinho(1400, SCREEN_H - 35);
-        criar_espinho(1980, SCREEN_H - 30);
-    }
-
-    // --- 6. CRIA PLATAFORMAS ---
-    // 6.1 Limpa plataformas antigas
-    for (int i = 0; i < MAX_PLATAFORMAS; i++) {
-        lista_plataformas[i].ativa = false;
-    }
-
-    if (fundo_atual == fundo_imagem) {
-        // Plataforma Pequena
-        criar_plataforma (1035, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (1515, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (1650, SCREEN_H - 150, plataforma_imagem);
-        criar_plataforma (1700, SCREEN_H - 150, plataforma_imagem);
-        criar_plataforma (1750, SCREEN_H - 150, plataforma_imagem);
-        criar_plataforma (1900, SCREEN_H - 250, plataforma_imagem);
-        criar_plataforma (1950, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (2050, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (2880, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (2930, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (2980, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (3030, SCREEN_H - 80, plataforma_imagem);
-        criar_plataforma (3460, SCREEN_H - 90, plataforma_imagem);
-        
-        // Plataforma Rocha
-        criar_plataforma (2200, SCREEN_H - 130, plataforma_rocha_imagem);
-        criar_plataforma (2250, SCREEN_H - 130, plataforma_rocha_imagem);
-        criar_plataforma (2300, SCREEN_H - 130, plataforma_rocha_imagem);
-        criar_plataforma (3650, SCREEN_H - 150, plataforma_rocha_imagem);
-        criar_plataforma (3700, SCREEN_H - 150, plataforma_rocha_imagem);
-
-        // Plataforma Rocha Quebravel
-        criar_plataforma_quebravel (1230, SCREEN_H - 180, plataforma_rocha_imagem);
-        criar_plataforma_quebravel (1278, SCREEN_H - 180, plataforma_rocha_imagem);
-        criar_plataforma_quebravel (1325, SCREEN_H - 180, plataforma_rocha_imagem);
-
-        // Plataforma Pequena Quebravel
-        criar_plataforma_quebravel (1998, SCREEN_H - 80, plataforma_imagem);
-        
-        for (int i = 0; i < MAX_PLATAFORMAS; i++) {
-            if (lista_plataformas[i].x == 600 && lista_plataformas[i].y == SCREEN_H - 80) {
-                lista_plataformas[i].quebravel = true;
-                lista_plataformas[i].timer_queda = 15;
-            }
-        }
-    }
-
-    // --- 7. CONFIGURA POÇÃO ---
-    pocao_x = 1903;
-    pocao_y = SCREEN_H - 305;
-    pocao_ativa = true;
+    // Zera progresso da historia e mensagens
     tem_pocao = false;
+    companheiro_entregue = false;
+    mensagem_timer = 0;
+
+    // --- 2. CONTEUDO DA FASE (inimigos, plataformas, etc.) vem do arquivo ---
+    return carregar_fase_atual();
 }
 
 // ============================================================
-// Função Limpar Memoria
+// Funcoes de Checkpoint
+// ============================================================
+// Progresso da historia no momento em que o checkpoint foi ativado
+static bool cp_tem_pocao = false;
+static bool cp_pocao_ativa = true;
+static bool cp_companheiro_entregue = false;
+
+void salvar_progresso_checkpoint() {
+    cp_tem_pocao = tem_pocao;
+    cp_pocao_ativa = pocao_ativa;
+    cp_companheiro_entregue = companheiro_entregue;
+}
+
+// Recomeca a fase (inimigos e plataformas voltam), mas no ultimo checkpoint
+void reiniciar_no_checkpoint() {
+    int cp = checkpoint_atual;
+    if (cp < 0) {
+        init_game_positions();
+        return;
+    }
+
+    float x = lista_checkpoints[cp].x;
+    init_game_positions();
+
+    // Restaura checkpoints ja ativados e o progresso salvo
+    for (int i = 0; i <= cp; i++) {
+        lista_checkpoints[i].ativo = true;
+    }
+    checkpoint_atual = cp;
+    tem_pocao = cp_tem_pocao;
+    pocao_ativa = cp_pocao_ativa;
+    companheiro_entregue = cp_companheiro_entregue;
+
+    // Jogador centralizado na tocha, protegido por alguns instantes
+    player_x = x - al_get_bitmap_width (player_image) / 2;
+    invicibility_timer = FRAMES (INVENCIVEL_RESPAWN);
+
+    camera_x = player_x - (SCREEN_W / 2);
+    if (camera_x < 0) camera_x = 0;
+    if (camera_x > tamanho_nivel - SCREEN_W) camera_x = tamanho_nivel - SCREEN_W;
+}
+
+// ============================================================
+// Funcao Limpar Memoria
 // ============================================================
 void shutdown_game() {
+    shutdown_audio();
+    liberar_fase();
+
     al_destroy_bitmap (player_image);
     al_destroy_bitmap (player_crouch_image);
     
@@ -515,8 +505,6 @@ void shutdown_game() {
     }
 
     al_destroy_bitmap (porta_imagem);
-
-    al_destroy_bitmap (pocao_imagem);
 
     al_destroy_bitmap (fundo_imagem);
 
