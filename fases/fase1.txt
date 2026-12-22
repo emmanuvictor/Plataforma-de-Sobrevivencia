@@ -1,0 +1,95 @@
+# ============================================================
+# FASE 1 - Masmorra do Castelo
+# ============================================================
+# Formato: uma entidade por linha -> <tipo> <valores...>
+# Linhas com '#' sao comentarios.
+#
+# x      = posicao horizontal no mundo (0 = inicio da fase)
+# altura = distancia a partir da BASE da tela (tela tem 300 px de altura)
+#          0 = no chao | 80 = um pouco acima | 250 = la no alto
+#
+# Tipos:
+#   nome      <texto>                  Nome exibido ao entrar na fase
+#   tamanho   <largura>                Largura da fase em pixels
+#   fundo     <caminho da imagem>      Imagem de fundo
+#   proxima   <caminho da fase>        Fase seguinte (sem esta linha: a porta da vitoria)
+#   jogador   <x>                      Onde o jogador comeca
+#   npc       <x>                      Pecho (NPC); sem esta linha a fase nao tem NPC
+#   porta     <x> <altura>             Saida da fase (altura = base da porta)
+#   ursinho   <x> <altura>             Companheiro do Pecho (altura = topo da imagem)
+#   fantasma  <x> <altura> <velocidade> <min_x> <max_x>   (altura = base do inimigo)
+#   corvo     <x> <altura> <velocidade> <min_x> <max_x>   (velocidade < 0 comeca indo para a esquerda)
+#   plataforma      <x> <altura>       Plataforma pequena    (altura = topo)
+#   rocha           <x> <altura>       Bloco de rocha        (altura = topo)
+#   quebravel       <x> <altura>       Plataforma pequena que desmorona
+#   rocha_quebravel <x> <altura>       Bloco de rocha que desmorona
+#   espinho   <x> <altura>             Armadilha (altura = topo)
+#   checkpoint <x>                     Tocha (em ordem crescente de x)
+# ============================================================
+
+nome     Masmorra do Castelo
+tamanho  3850
+fundo    imagens/fundos/interior-castelo-escuro.png
+
+jogador  100
+npc      330
+porta    3690 150
+ursinho  1903 296
+
+# --- Inimigos ---
+#          x     altura  vel   min_x  max_x
+fantasma   700   0       1.0   650    950     # Primeiro inimigo: lento, para aprender a pular na cabeca
+fantasma   1230  180     1.0   1220   1400
+fantasma   1630  0       1.0   1630   1950
+fantasma   1950  0      -3.0   1630   1960
+fantasma   2180  120     2.0   2180   2350
+fantasma   2500  0      -3.0   2500   3300
+fantasma   3300  0      -3.0   2800   3300
+
+corvo      2200  175     3.0   2200   2500
+corvo      2200  20      2.0   2180   2500
+corvo      2880  115     2.0   2880   3080
+
+# --- Espinhos ---
+espinho    1100  35
+espinho    1200  35
+espinho    1300  35
+espinho    1400  35
+espinho    1980  30
+espinho    2620  35
+espinho    3180  35
+
+# --- Plataformas ---
+plataforma 720   70     # Degraus para cair em cima do primeiro fantasma
+plataforma 770   70
+plataforma 1035  80
+plataforma 1515  80
+plataforma 1650  150
+plataforma 1700  150
+plataforma 1750  150
+plataforma 1900  240
+plataforma 1950  80
+plataforma 2050  80
+plataforma 2640  110    # Refugio dos fantasmas rapidos, acima do espinho
+plataforma 2880  80
+plataforma 2930  80
+plataforma 2980  80
+plataforma 3030  80
+plataforma 3320  70
+plataforma 3460  90
+
+rocha      2200  130
+rocha      2250  130
+rocha      2300  130
+rocha      3650  150
+rocha      3700  150
+
+rocha_quebravel 1230  180
+rocha_quebravel 1278  180
+rocha_quebravel 1325  180
+
+quebravel  1998  80
+
+# --- Checkpoints (tochas) ---
+checkpoint 1585
+checkpoint 2130

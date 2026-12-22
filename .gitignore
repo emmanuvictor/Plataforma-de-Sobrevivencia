@@ -1,0 +1,12 @@
+# Arquivos gerados pela compilacao
+build/
+*.o
+*.d
+*.exe
+jogo
+
+# Preferencias salvas pelo jogo (volume, mudo)
+config.txt
+
+# Imagens geradas por 'jogo --mapa'
+mapas/
